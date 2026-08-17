@@ -1,0 +1,26 @@
+<Project>
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+
+    <!-- IDE0005 (unused usings) only runs on build when the doc file is generated.
+         CS1591 is suppressed deliberately: XML docs on every public member is the
+         comment noise the style guide bans. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- Generated EF migrations are tool output, not hand-written code. -->
+  <ItemGroup>
+    <Compile Update="Migrations/**/*.cs">
+      <NoWarn>$(NoWarn);CS8618;IDE0005;IDE1006</NoWarn>
+    </Compile>
+  </ItemGroup>
+
+</Project>

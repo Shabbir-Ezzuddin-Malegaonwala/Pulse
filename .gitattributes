@@ -1,0 +1,24 @@
+# Normalise line endings so a checkout on another machine never produces a
+# whitespace-only diff.
+* text=auto eol=lf
+
+*.sln       text eol=crlf
+*.cs        text eol=crlf
+*.cshtml    text eol=crlf
+*.csproj    text eol=crlf
+*.props     text eol=crlf
+*.ps1       text eol=crlf
+
+*.sh        text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+
+*.png       binary
+*.ico       binary
+*.woff      binary
+*.woff2     binary
+
+# Vendored client libraries and generated EF migrations are excluded from diff
+# and language statistics - they are not hand-written code.
+src/Pulse.Web/wwwroot/lib/**  linguist-vendored
+src/Pulse.Web/Migrations/**   linguist-generated
