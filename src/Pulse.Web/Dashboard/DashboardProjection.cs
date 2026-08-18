@@ -160,6 +160,7 @@ public sealed class DashboardProjection(
         List<CheckResult> Recent)
     {
         public CheckSnapshot Snapshot(DateTimeOffset now) => new(
+            Id,
             SiteId,
             SiteName,
             Name,

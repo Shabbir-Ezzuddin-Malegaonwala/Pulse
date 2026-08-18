@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 *.db
 *.db-shm
 *.db-wal
+
+# Alert email written by FileEmailSender when SMTP is not configured
+src/Pulse.Web/App_Data/

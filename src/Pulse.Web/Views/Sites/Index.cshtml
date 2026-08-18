@@ -42,6 +42,7 @@
               <td>@monitored.Target</td>
               <td>@(monitored.IsEnabled ? StatusBadges.For(monitored.Status).Label : "Paused")</td>
               <td class="row-actions">
+                <a asp-controller="Checks" asp-action="Detail" asp-route-id="@monitored.Id">History</a>
                 <a asp-controller="Checks" asp-action="Edit" asp-route-id="@monitored.Id">Edit</a>
                 <form asp-controller="Checks"
                       asp-action="@(monitored.IsEnabled ? "Pause" : "Resume")"

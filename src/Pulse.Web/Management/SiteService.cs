@@ -57,6 +57,7 @@ public sealed class SiteService(ApplicationDbContext context, TimeProvider timeP
 
                 var snapshots = checks
                     .Select(c => new CheckSnapshot(
+                        c.Row.Id,
                         s.Id,
                         s.Name,
                         c.Row.Target,

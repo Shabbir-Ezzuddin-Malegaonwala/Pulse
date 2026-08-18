@@ -4,6 +4,8 @@ public interface ICheckService
 {
     Task<CheckFormViewModel?> ExistingAsync(Guid checkId, CancellationToken cancellationToken);
 
+    Task<CheckDetailViewModel?> DetailAsync(Guid checkId, CancellationToken cancellationToken);
+
     Task<SaveResult> CreateAsync(Guid siteId, CheckFormViewModel form, CancellationToken cancellationToken);
 
     Task<SaveResult> UpdateAsync(Guid checkId, CheckFormViewModel form, CancellationToken cancellationToken);

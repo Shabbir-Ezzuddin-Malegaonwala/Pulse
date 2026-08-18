@@ -134,5 +134,5 @@ public sealed class RollupTests
         new(Guid.NewGuid(), "site", status, 0, 1, null);
 
     private static CheckSnapshot Snapshot(string name, CheckStatus status) =>
-        new(_siteId, "site", name, status, true, "detail", _now.AddMinutes(-5));
+        new(Guid.NewGuid(), _siteId, "site", name, status, true, "detail", _now.AddMinutes(-5));
 }

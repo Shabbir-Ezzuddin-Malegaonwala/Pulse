@@ -1,12 +1,36 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pulse.Web.Checking;
 using Pulse.Web.Management;
 
 namespace Pulse.Web.Controllers;
 
 [Authorize]
-public sealed class ChecksController(ICheckService checks, ISiteService sites) : Controller
+public sealed class ChecksController(ICheckService checks, ISiteService sites, ICheckRunner runner) : Controller
 {
+    [HttpGet("/checks/{id:guid}")]
+    public async Task<IActionResult> Detail(Guid id, CancellationToken cancellationToken)
+    {
+        var detail = await checks.DetailAsync(id, cancellationToken);
+
+        return detail is null ? NotFound() : View(detail);
+    }
+
+    // The scheduler reaches the same seam with the slot it was due for; this one is due now.
+    [HttpPost("/checks/{id:guid}/run")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Run(Guid id, CancellationToken cancellationToken)
+    {
+        if (await checks.ExistingAsync(id, cancellationToken) is null)
+        {
+            return NotFound();
+        }
+
+        await runner.RunAsync(id, DateTimeOffset.UtcNow, cancellationToken);
+
+        return RedirectToAction(nameof(Detail), new { id });
+    }
+
     [HttpGet("/sites/{siteId:guid}/checks/create")]
     public async Task<IActionResult> Create(Guid siteId, CancellationToken cancellationToken)
     {

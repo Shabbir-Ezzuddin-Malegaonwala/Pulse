@@ -33,7 +33,7 @@ public sealed record SiteCardViewModel(
     int TotalCount,
     CauseViewModel? Cause);
 
-public sealed record CauseViewModel(string CheckName, string Detail, TimeSpan Duration);
+public sealed record CauseViewModel(Guid CheckId, string CheckName, string Detail, TimeSpan Duration);
 
 public sealed record IncidentRowViewModel(
     DateTimeOffset At,

@@ -42,7 +42,7 @@ public static class Rollup
         var status = worst.Status is CheckStatus.Pending ? CheckStatus.Unknown : worst.Status;
         var cause = status is CheckStatus.Up
             ? null
-            : new CauseViewModel(worst.CheckName, worst.Detail, now - worst.EnteredStateAt);
+            : new CauseViewModel(worst.CheckId, worst.CheckName, worst.Detail, now - worst.EnteredStateAt);
 
         return new SiteCardViewModel(
             siteId,

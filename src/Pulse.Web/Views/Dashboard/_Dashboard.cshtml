@@ -83,7 +83,16 @@
           @if (card.Cause is CauseViewModel cause)
           {
             <p class="cause">
-              <span class="cause-name">@cause.CheckName</span>
+              <span class="cause-name">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                  <a asp-controller="Checks" asp-action="Detail" asp-route-id="@cause.CheckId">@cause.CheckName</a>
+                }
+                else
+                {
+                  @cause.CheckName
+                }
+              </span>
               <span class="cause-detail">@cause.Detail</span>
               <span class="cause-duration">for @Elapsed.Describe(cause.Duration)</span>
             </p>

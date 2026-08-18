@@ -1,0 +1,167 @@
+@model CheckDetailViewModel
+@{
+    ViewData["Title"] = Model.Target;
+    Layout = "_DashboardLayout";
+    var now = DateTimeOffset.UtcNow;
+    var badge = StatusBadges.For(Model.IsEnabled ? Model.Status : CheckStatus.Paused);
+}
+
+<div class="page-head">
+  <h1>@Model.Target</h1>
+  <form asp-action="Run" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="door door--primary">Run now</button>
+  </form>
+</div>
+
+<p class="row-actions">
+  <a asp-controller="Sites" asp-action="Index">@Model.SiteName</a>
+  <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+</p>
+
+<section class="panel" aria-labelledby="now-heading">
+  <h2 id="now-heading" class="section-question">What is it doing right now?</h2>
+  <dl class="facts">
+    <div>
+      <dt>State</dt>
+      <dd><span class="mark mark--@badge.Tone" aria-hidden="true"></span> @badge.Label</dd>
+    </div>
+    <div>
+      <dt>Monitoring</dt>
+      <dd>@(Model.Kind == CheckKind.Http ? "HTTP" : "TCP")</dd>
+    </div>
+    <div>
+      <dt>Interval</dt>
+      <dd>every @Elapsed.Describe(TimeSpan.FromSeconds(Model.IntervalSeconds))</dd>
+    </div>
+    <div>
+      <dt>Last checked</dt>
+      <dd>
+        @if (Model.LastCheckedAt is DateTimeOffset checkedAt)
+        {
+          <time datetime="@checkedAt.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
+                title="@checkedAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(checkedAt, now)</time>
+        }
+        else
+        {
+          <span class="muted">never</span>
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Last successful</dt>
+      <dd>
+        @if (Model.LastSuccessAt is DateTimeOffset success)
+        {
+          <time datetime="@success.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
+                title="@success.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(success, now)</time>
+        }
+        else
+        {
+          <span class="muted">never</span>
+        }
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<section class="panel" aria-labelledby="uptime-heading">
+  <h2 id="uptime-heading" class="section-question">Has it been reliable?</h2>
+  <ul class="counts">
+    @foreach (var window in Model.Uptime)
+    {
+      <li>
+        @if (window.Percentage is double percentage)
+        {
+          <span class="count">@percentage.ToString("0.##", CultureInfo.InvariantCulture)%</span>
+          <span>@window.Label</span>
+          <span class="muted">over @Elapsed.Describe(window.Measured) of data</span>
+        }
+        else
+        {
+          <span class="count">&mdash;</span>
+          <span>@window.Label</span>
+          <span class="muted">no data</span>
+        }
+      </li>
+    }
+  </ul>
+  <p class="section-note">
+    Availability counts only the time observations actually cover. A stretch nobody measured is
+    unknown, so it is left out rather than counted against the target.
+  </p>
+</section>
+
+<section class="panel" aria-labelledby="outages-heading">
+  <h2 id="outages-heading" class="section-question">What happened?</h2>
+  @if (Model.SeededBefore is DateTimeOffset seeded)
+  {
+    <p class="disclosure">
+      Demo history before @seeded.UtcDateTime.ToString("d MMMM yyyy", CultureInfo.InvariantCulture).
+      Live monitoring begins at application startup.
+    </p>
+  }
+  @if (Model.Outages.Count == 0)
+  {
+    <p class="muted">No confirmed outages recorded.</p>
+  }
+  else
+  {
+    <div class="scroller scroller--tall">
+      <table>
+        <thead>
+          <tr><th scope="col">Started</th><th scope="col">Ended</th><th scope="col">Lasted</th></tr>
+        </thead>
+        <tbody>
+          @foreach (var row in Model.Outages)
+          {
+            <tr>
+              <td><time datetime="@row.StartedAt.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)">@row.StartedAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)</time></td>
+              <td>
+                @if (row.ResolvedAt is DateTimeOffset resolved)
+                {
+                  <time datetime="@resolved.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)">@resolved.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)</time>
+                }
+                else
+                {
+                  <span class="tag tag--open">Open</span>
+                }
+              </td>
+              <td>@Elapsed.Describe(row.Duration)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<section class="panel secondary" aria-labelledby="observations-heading">
+  <h2 id="observations-heading">Recent observations</h2>
+  <p class="section-note">The last @Model.Observations.Count results, newest first.</p>
+  <div class="scroller scroller--tall">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">When</th>
+          <th scope="col">Result</th>
+          <th scope="col">Response</th>
+          <th scope="col">Code</th>
+          <th scope="col">Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var row in Model.Observations)
+        {
+          <tr>
+            <td><time datetime="@row.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
+                      title="@row.At.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(row.At, now)</time></td>
+            <td>@StatusBadges.For(row.Status).Label</td>
+            <td>@(row.ResponseMs is int ms ? ms.ToString(CultureInfo.InvariantCulture) + " ms" : string.Empty)</td>
+            <td>@(row.StatusCode?.ToString(CultureInfo.InvariantCulture) ?? string.Empty)</td>
+            <td>@(row.ErrorKind?.ToString() ?? string.Empty)</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

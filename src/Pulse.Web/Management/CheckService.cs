@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using Microsoft.EntityFrameworkCore;
 using Pulse.Web.Dashboard;
 using Pulse.Web.Data;
+using Pulse.Web.Demo;
 using Pulse.Web.Domain;
 using Pulse.Web.Probing;
 
@@ -14,6 +15,15 @@ public sealed class CheckService(
     IEndpointValidator validator,
     TimeProvider timeProvider) : ICheckService
 {
+    private const int _observationRows = 50;
+
+    private static readonly (string Label, TimeSpan Span)[] _uptimeWindows =
+    [
+        ("24 hours", TimeSpan.FromHours(24)),
+        ("7 days", TimeSpan.FromDays(7)),
+        ("30 days", TimeSpan.FromDays(30)),
+    ];
+
     public async Task<CheckFormViewModel?> ExistingAsync(Guid checkId, CancellationToken cancellationToken)
     {
         var check = await context.Checks
@@ -44,6 +54,89 @@ public sealed class CheckService(
             ForbidContent = check.ForbidContent,
             IsPublic = check.IsPublic,
         };
+    }
+
+    public async Task<CheckDetailViewModel?> DetailAsync(Guid checkId, CancellationToken cancellationToken)
+    {
+        var check = await context.Checks
+            .Where(c => c.Id == checkId)
+            .Select(c => new
+            {
+                c.Id,
+                c.SiteId,
+                SiteName = c.Site.Name,
+                c.Kind,
+                c.Host,
+                c.Path,
+                c.Port,
+                c.IntervalSeconds,
+                c.IsEnabled,
+                c.CreatedAt,
+                Schedule = context.CheckSchedules
+                    .Where(s => s.CheckId == c.Id)
+                    .Select(s => new { s.LatestStatus, s.LastRunAt, s.LastSuccessAt })
+                    .FirstOrDefault(),
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (check is null)
+        {
+            return null;
+        }
+
+        var now = timeProvider.GetUtcNow();
+        var slot = TimeSpan.FromSeconds(check.IntervalSeconds);
+        var earliest = now - _uptimeWindows[^1].Span - slot;
+
+        var measured = await context.CheckResults
+            .Where(r => r.CheckId == checkId && r.CheckedAt >= earliest)
+            .Select(r => new { r.CheckedAt, r.Status })
+            .ToListAsync(cancellationToken);
+
+        var observations = await context.CheckResults
+            .Where(r => r.CheckId == checkId)
+            .OrderByDescending(r => r.CheckedAt)
+            .Take(_observationRows)
+            .Select(r => new ObservationDetailViewModel(r.CheckedAt, r.Status, r.ResponseMs, r.StatusCode, r.ErrorKind))
+            .ToListAsync(cancellationToken);
+
+        var outages = await context.Incidents
+            .Where(i => i.CheckId == checkId)
+            .OrderByDescending(i => i.StartedAt)
+            .Select(i => new OutageRowViewModel(i.StartedAt, i.ResolvedAt, (i.ResolvedAt ?? now) - i.StartedAt))
+            .ToListAsync(cancellationToken);
+
+        var seededBefore = await context.CheckResults
+            .Where(r => r.CheckId == checkId && r.ObservedFrom == DemoData.SeedOrigin)
+            .MaxAsync(r => (DateTimeOffset?)r.CheckedAt, cancellationToken);
+
+        var samples = measured.Select(r => (r.CheckedAt, r.Status)).ToList();
+        var uptime = new List<UptimeRowViewModel>();
+
+        foreach (var (label, span) in _uptimeWindows)
+        {
+            // A window reaching back past the check's creation is not 100% available, it is unmeasured.
+            var from = now - span < check.CreatedAt ? check.CreatedAt : now - span;
+            var coverage = Uptime.Over(samples, from, now, slot);
+
+            uptime.Add(new UptimeRowViewModel(label, coverage.Percentage, coverage.Measured));
+        }
+
+        return new CheckDetailViewModel(
+            check.Id,
+            check.SiteId,
+            check.SiteName,
+            Wording.CheckName(check.Kind, check.Host, check.Path, check.Port),
+            check.Kind,
+            check.IntervalSeconds,
+            check.Schedule is null ? CheckStatus.Pending : check.Schedule.LatestStatus,
+            check.IsEnabled,
+            check.Schedule?.LastRunAt,
+            check.Schedule?.LastSuccessAt,
+            uptime,
+            outages,
+            observations,
+            seededBefore);
     }
 
     public async Task<SaveResult> CreateAsync(Guid siteId, CheckFormViewModel form, CancellationToken cancellationToken)

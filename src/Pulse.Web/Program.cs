@@ -7,6 +7,7 @@ using Pulse.Web.Data;
 using Pulse.Web.Demo;
 using Pulse.Web.Domain;
 using Pulse.Web.Management;
+using Pulse.Web.Notifications;
 using Pulse.Web.Probing;
 using Pulse.Web.Tenancy;
 
@@ -45,6 +46,18 @@ builder.Services.AddHttpClient(ProbeHttpClient.Name)
         },
     });
 
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.Section));
+
+// Chosen once, here, so a reviewer never has to work out which sender a given run used.
+if (string.IsNullOrWhiteSpace(builder.Configuration["Email:Host"]))
+{
+    builder.Services.AddSingleton<IEmailSender, FileEmailSender>();
+}
+else
+{
+    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+}
+
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ICheckProbe, HttpCheckProbe>();
 builder.Services.AddSingleton<ICheckProbe, TcpCheckProbe>();
@@ -52,7 +65,7 @@ builder.Services.AddSingleton<ICheckStateMachine, CheckStateMachine>();
 builder.Services.AddSingleton<INextRunCalculator, NextRunCalculator>();
 builder.Services.AddScoped<IObservationRecorder, ObservationRecorder>();
 builder.Services.AddScoped<IIncidentService, IncidentService>();
-builder.Services.AddScoped<INotificationService, LoggingNotificationService>();
+builder.Services.AddScoped<INotificationService, EmailNotificationService>();
 builder.Services.AddScoped<ICheckRunner, CheckRunner>();
 builder.Services.AddScoped<IDueCheckProvider, DueCheckProvider>();
 builder.Services.AddSingleton<MonitoringHeartbeat>();
@@ -71,6 +84,8 @@ builder.Services.AddHostedService<CheckSchedulerService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+LogEmailSender(app.Logger, app.Services.GetRequiredService<IEmailSender>().GetType().Name);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -103,4 +118,8 @@ app.MapRazorPages()
 
 app.Run();
 
-public partial class Program;
+public partial class Program
+{
+    [LoggerMessage(Level = LogLevel.Information, Message = "Alerts are delivered by {Sender}.")]
+    private static partial void LogEmailSender(ILogger logger, string sender);
+}

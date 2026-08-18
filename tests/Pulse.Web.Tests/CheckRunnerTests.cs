@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Pulse.Web.Checking;
 using Pulse.Web.Data;
 using Pulse.Web.Domain;
+using Pulse.Web.Notifications;
 
 namespace Pulse.Web.Tests;
 
@@ -97,7 +99,12 @@ public sealed class CheckRunnerTests(PostgresFixture fixture)
             new CheckStateMachine(),
             new ObservationRecorder(context),
             new IncidentService(context),
-            new LoggingNotificationService(context, TimeProvider.System, NullLogger<LoggingNotificationService>.Instance),
+            new EmailNotificationService(
+                context,
+                new RecordingEmailSender(),
+                Options.Create(new EmailOptions()),
+                TimeProvider.System,
+                NullLogger<EmailNotificationService>.Instance),
             TimeProvider.System);
 
     private async Task<Guid> SeedAsync(int failureThreshold)

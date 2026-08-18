@@ -3,6 +3,7 @@ using Pulse.Web.Domain;
 namespace Pulse.Web.Dashboard;
 
 public sealed record CheckSnapshot(
+    Guid CheckId,
     Guid SiteId,
     string SiteName,
     string CheckName,
