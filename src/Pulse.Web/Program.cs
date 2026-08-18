@@ -2,7 +2,9 @@ using System.Net.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Pulse.Web.Checking;
+using Pulse.Web.Dashboard;
 using Pulse.Web.Data;
+using Pulse.Web.Demo;
 using Pulse.Web.Domain;
 using Pulse.Web.Probing;
 using Pulse.Web.Tenancy;
@@ -25,7 +27,8 @@ builder.Services.AddDefaultIdentity<AppUser>(options => options.SignIn.RequireCo
     .AddClaimsPrincipalFactory<TenantUserClaimsPrincipalFactory>();
 
 builder.Services.AddSingleton<IDnsResolver, SystemDnsResolver>();
-builder.Services.AddSingleton<IEndpointValidator, EndpointValidator>();
+builder.Services.AddSingleton<IEndpointValidator>(services =>
+    new EndpointValidator(services.GetRequiredService<IDnsResolver>(), allowLoopback: builder.Environment.IsDevelopment()));
 builder.Services.AddSingleton<ProbeHttpClient>();
 builder.Services.AddSingleton<ProbeTlsCapture>();
 builder.Services.AddHttpClient(ProbeHttpClient.Name)
@@ -50,6 +53,14 @@ builder.Services.AddScoped<IIncidentService, IncidentService>();
 builder.Services.AddScoped<INotificationService, LoggingNotificationService>();
 builder.Services.AddScoped<ICheckRunner, CheckRunner>();
 builder.Services.AddScoped<IDueCheckProvider, DueCheckProvider>();
+builder.Services.AddSingleton<MonitoringHeartbeat>();
+builder.Services.AddScoped<IDashboardProjection, DashboardProjection>();
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddHostedService<DemoSeeder>();
+}
+
 builder.Services.AddHostedService<CheckSchedulerService>();
 
 builder.Services.AddControllersWithViews();
@@ -66,9 +77,10 @@ else
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
+    // Development probes the application's own http endpoint, which a redirect to https would break.
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication();
@@ -78,10 +90,12 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Dashboard}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 app.MapRazorPages()
    .WithStaticAssets();
 
 app.Run();
+
+public partial class Program;

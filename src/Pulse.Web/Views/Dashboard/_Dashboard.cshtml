@@ -1,0 +1,173 @@
+@model DashboardViewModel
+@{
+    var now = DateTimeOffset.UtcNow;
+    var overall = StatusBadges.For(Model.Availability.Overall);
+}
+
+<section class="hero tone-@overall.Tone" aria-labelledby="availability-heading">
+  <h1 id="availability-heading" class="section-question">Do I need to worry?</h1>
+  <p class="hero-answer">
+    <span class="mark mark--@overall.Tone" aria-hidden="true"></span>
+    <span class="hero-headline">@Model.Availability.Headline</span>
+  </p>
+  <p class="hero-state">@overall.Label</p>
+  <ul class="counts">
+    <li><span class="count">@Model.Availability.Healthy</span> operational</li>
+    <li><span class="count">@Model.Availability.Degraded</span> degraded</li>
+    <li><span class="count">@Model.Availability.Down</span> down</li>
+    <li><span class="count">@Model.Availability.Paused</span> paused</li>
+  </ul>
+</section>
+
+<section class="panel monitor" aria-labelledby="monitor-heading">
+  <h2 id="monitor-heading" class="section-question">Is the monitor alive?</h2>
+  <dl class="facts">
+    <div>
+      <dt>Scheduler</dt>
+      <dd>@(Model.Monitoring.IsRunning ? "Running" : "Not running")</dd>
+    </div>
+    <div>
+      <dt>Last cycle</dt>
+      <dd>
+        @if (Model.Monitoring.LastCycleAt is DateTimeOffset cycle)
+        {
+          <time datetime="@cycle.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
+                title="@cycle.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(cycle, now)</time>
+        }
+        else
+        {
+          <span class="muted">never</span>
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Last successful probe</dt>
+      <dd>
+        @if (Model.Monitoring.LastSuccessfulCheckAt is DateTimeOffset success)
+        {
+          <time datetime="@success.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
+                title="@success.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(success, now)</time>
+        }
+        else
+        {
+          <span class="muted">none yet</span>
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Completed since startup</dt>
+      <dd>@Model.Monitoring.ChecksCompletedSinceStartup</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="panel" aria-labelledby="affected-heading">
+  <h2 id="affected-heading" class="section-question">Which site is responsible?</h2>
+  @if (Model.AffectedSites.Count == 0)
+  {
+    <p class="muted">Nothing needs attention.</p>
+  }
+  else
+  {
+    <ul class="cards">
+      @foreach (var card in Model.AffectedSites)
+      {
+        var badge = StatusBadges.For(card.Status);
+        <li class="card tone-@badge.Tone">
+          <p class="card-head">
+            <span class="mark mark--@badge.Tone" aria-hidden="true"></span>
+            <span class="card-name">@card.Name</span>
+            <span class="card-state">@badge.Label</span>
+          </p>
+          <p class="card-coverage">@card.HealthyCount of @card.TotalCount checks healthy</p>
+          @if (card.Cause is CauseViewModel cause)
+          {
+            <p class="cause">
+              <span class="cause-name">@cause.CheckName</span>
+              <span class="cause-detail">@cause.Detail</span>
+              <span class="cause-duration">for @Elapsed.Describe(cause.Duration)</span>
+            </p>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<section class="panel" aria-labelledby="incidents-heading">
+  <h2 id="incidents-heading" class="section-question">What just changed?</h2>
+  @if (Model.SeededBefore is DateTimeOffset seeded)
+  {
+    <p class="disclosure">
+      Demo history before @seeded.UtcDateTime.ToString("d MMMM yyyy", CultureInfo.InvariantCulture).
+      Live monitoring begins at application startup.
+    </p>
+  }
+  @if (Model.RecentIncidents.Count == 0)
+  {
+    <p class="muted">No confirmed outages recorded.</p>
+  }
+  else
+  {
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">Target</th><th scope="col">What</th></tr>
+        </thead>
+        <tbody>
+          @foreach (var row in Model.RecentIncidents)
+          {
+            <tr>
+              <td><time datetime="@row.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
+                        title="@row.At.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(row.At, now)</time></td>
+              <td><span class="target">@row.SiteName</span><span class="target-sub">@row.CheckName</span></td>
+              <td>
+                <span class="tag tag--@(row.IsResolved ? "resolved" : "open")">@(row.IsResolved ? "Resolved" : "Open")</span>
+                @row.What
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<section class="panel secondary" aria-labelledby="observations-heading">
+  <h2 id="observations-heading">Recent observations</h2>
+  <p class="section-note">Every probe result, including failures that were not confirmed as an outage.</p>
+  <div class="scroller">
+    <table>
+      <thead>
+        <tr><th scope="col">When</th><th scope="col">Target</th><th scope="col">What</th><th scope="col">Why no outage</th></tr>
+      </thead>
+      <tbody>
+        @foreach (var row in Model.RecentObservations)
+        {
+          <tr>
+            <td><time datetime="@row.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
+                      title="@row.At.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(row.At, now)</time></td>
+            <td><span class="target">@row.SiteName</span><span class="target-sub">@row.CheckName</span></td>
+            <td>@row.What</td>
+            <td>@(row.WhyNoIncident ?? string.Empty)</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<details class="panel quiet">
+  <summary>Healthy sites (@Model.HealthySites.Count)</summary>
+  <ul class="plain">
+    @foreach (var card in Model.HealthySites)
+    {
+      var badge = StatusBadges.For(card.Status);
+      <li>
+        <span class="mark mark--@badge.Tone" aria-hidden="true"></span>
+        @card.Name
+        <span class="muted">@badge.Label, @card.HealthyCount of @card.TotalCount checks healthy</span>
+      </li>
+    }
+  </ul>
+</details>

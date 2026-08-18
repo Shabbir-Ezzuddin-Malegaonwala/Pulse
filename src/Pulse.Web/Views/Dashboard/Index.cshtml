@@ -1,0 +1,19 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Availability";
+    Layout = "_DashboardLayout";
+}
+
+<div id="live">
+  <partial name="_Dashboard" model="Model" />
+</div>
+
+<script>
+  const live = document.getElementById('live');
+  async function refresh() {
+    if (document.hidden) { return; }
+    const response = await fetch('/Dashboard/Fragment');
+    if (response.ok) { live.innerHTML = await response.text(); }
+  }
+  setInterval(refresh, 10000);
+</script>

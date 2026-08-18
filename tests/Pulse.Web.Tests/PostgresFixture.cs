@@ -19,12 +19,13 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     public string ConnectionString => _container.GetConnectionString();
 
-    public ApplicationDbContext ContextFor(Guid tenantId) =>
-        new(new DbContextOptionsBuilder<ApplicationDbContext>()
-                .UseNpgsql(_container.GetConnectionString())
-                .UseApplicationServiceProvider(_identityOptions)
-                .Options,
-            new MutableTenantContext { TenantId = tenantId });
+    public DbContextOptions<ApplicationDbContext> Options =>
+        new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseNpgsql(_container.GetConnectionString())
+            .UseApplicationServiceProvider(_identityOptions)
+            .Options;
+
+    public ApplicationDbContext ContextFor(Guid tenantId) => new(Options, new MutableTenantContext { TenantId = tenantId });
 
     public async Task InitializeAsync()
     {

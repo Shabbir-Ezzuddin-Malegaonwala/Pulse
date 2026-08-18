@@ -1,7 +1,10 @@
+using Pulse.Web.Dashboard;
+
 namespace Pulse.Web.Checking;
 
 public sealed partial class CheckSchedulerService(
     IServiceScopeFactory scopeFactory,
+    MonitoringHeartbeat heartbeat,
     ILogger<CheckSchedulerService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -28,6 +31,8 @@ public sealed partial class CheckSchedulerService(
                     LogCheckFailed(logger, ex, schedule.CheckId);
                 }
             }
+
+            heartbeat.CycleCompleted();
         }
     }
 

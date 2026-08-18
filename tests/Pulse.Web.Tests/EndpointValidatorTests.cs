@@ -132,6 +132,29 @@ public sealed class EndpointValidatorTests
         Assert.False((await validator.ValidateAsync("rebind.test", CancellationToken.None)).IsAllowed);
     }
 
+    [Theory]
+    [InlineData("127.0.0.1")]
+    [InlineData("::1")]
+    [InlineData("::ffff:127.0.0.1")]
+    public async Task LoopbackIsReachableOnlyWhenTheDevelopmentRelaxationIsAskedFor(string address)
+    {
+        Assert.False(new EndpointValidator(new FakeDnsResolver([address])).IsAllowed(IPAddress.Parse(address)));
+
+        var relaxed = new EndpointValidator(new FakeDnsResolver([address]), allowLoopback: true);
+
+        Assert.True(relaxed.IsAllowed(IPAddress.Parse(address)));
+        Assert.True((await relaxed.ValidateAsync("localhost", CancellationToken.None)).IsAllowed);
+    }
+
+    [Fact]
+    public async Task TheRelaxationOpensLoopbackAndNothingElse()
+    {
+        var relaxed = new EndpointValidator(new FakeDnsResolver(["169.254.169.254"]), allowLoopback: true);
+
+        Assert.False(relaxed.IsAllowed(IPAddress.Parse("169.254.169.254")));
+        Assert.False((await relaxed.ValidateAsync("metadata.test", CancellationToken.None)).IsAllowed);
+    }
+
     [Fact]
     public async Task EveryRejectionCarriesTheSameUniformReason()
     {

@@ -3,10 +3,17 @@ using System.Net.Sockets;
 
 namespace Pulse.Web.Probing;
 
-public sealed class EndpointValidator(IDnsResolver resolver) : IEndpointValidator
+// allowLoopback is set only in Development, where the demo monitors this application's own endpoints.
+public sealed class EndpointValidator(IDnsResolver resolver, bool allowLoopback = false) : IEndpointValidator
 {
     public bool IsAllowed(IPAddress address)
     {
+        // ::1 unwraps to 0.0.0.1 below and is then blocked as 0.0.0.0/8, so loopback is settled first.
+        if (IPAddress.IsLoopback(address))
+        {
+            return allowLoopback;
+        }
+
         // Both ::ffff:127.0.0.1 and the deprecated ::127.0.0.1 embed an IPv4 address where no IPv6
         // rule can see it, so anything carrying one is evaluated in its IPv4 form.
         var candidate = address;
@@ -27,7 +34,7 @@ public sealed class EndpointValidator(IDnsResolver resolver) : IEndpointValidato
 
         if (IPAddress.IsLoopback(candidate))
         {
-            return false;
+            return allowLoopback;
         }
 
         if (candidate.AddressFamily == AddressFamily.InterNetworkV6)
