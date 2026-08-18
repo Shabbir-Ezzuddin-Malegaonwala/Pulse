@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Pulse.Web.Data;
 using Pulse.Web.Domain;
+using Pulse.Web.Probing;
 using Pulse.Web.Tenancy;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +21,18 @@ builder.Services.AddDefaultIdentity<AppUser>(options => options.SignIn.RequireCo
     .AddRoles<IdentityRole<Guid>>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddClaimsPrincipalFactory<TenantUserClaimsPrincipalFactory>();
+
+builder.Services.AddSingleton<IDnsResolver, SystemDnsResolver>();
+builder.Services.AddSingleton<IEndpointValidator, EndpointValidator>();
+builder.Services.AddSingleton<ProbeHttpClient>();
+builder.Services.AddHttpClient(ProbeHttpClient.Name)
+    .ConfigurePrimaryHttpMessageHandler(services => new SocketsHttpHandler
+    {
+        // A redirect to an internal address would bypass validation, so a redirect is reported as its status code.
+        AllowAutoRedirect = false,
+        ConnectCallback = services.GetRequiredService<ProbeHttpClient>().ConnectAsync,
+    });
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
