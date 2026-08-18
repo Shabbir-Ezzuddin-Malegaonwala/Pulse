@@ -1,40 +1,43 @@
 @page
 @model RegisterModel
 @{
-  ViewData["Title"] = "Register";
+  ViewData["Title"] = "Create an account";
+  ViewData["Shell"] = "auth";
 }
 
-<h1>Create an account</h1>
-
-<div class="row">
-  <div class="col-md-5">
-    <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
-      <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-      <div class="form-floating mb-3">
-        <input asp-for="Input.Organisation" class="form-control" autocomplete="organization" />
-        <label asp-for="Input.Organisation"></label>
-        <span asp-validation-for="Input.Organisation" class="text-danger"></span>
-      </div>
-      <div class="form-floating mb-3">
-        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
-        <label asp-for="Input.Email"></label>
-        <span asp-validation-for="Input.Email" class="text-danger"></span>
-      </div>
-      <div class="form-floating mb-3">
-        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
-        <label asp-for="Input.Password"></label>
-        <span asp-validation-for="Input.Password" class="text-danger"></span>
-      </div>
-      <div class="form-floating mb-3">
-        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
-        <label asp-for="Input.ConfirmPassword"></label>
-        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-      </div>
-      <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-    </form>
+<section class="auth-card stack">
+  <div>
+    <h1>Create an account</h1>
+    <p class="field-hint">One account watches one organisation's addresses.</p>
   </div>
-</div>
-
-@section Scripts {
-  <partial name="_ValidationScriptsPartial" />
-}
+  <form class="form" method="post" asp-route-returnUrl="@Model.ReturnUrl">
+    <div asp-validation-summary="ModelOnly" class="summary-error" role="alert"></div>
+    <div class="field">
+      <label asp-for="Input.Organisation"></label>
+      <input asp-for="Input.Organisation" autocomplete="organization" />
+      <span asp-validation-for="Input.Organisation" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="Input.Email"></label>
+      <input asp-for="Input.Email" class="mono" autocomplete="username" inputmode="email" />
+      <span asp-validation-for="Input.Email" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="Input.Password"></label>
+      <input asp-for="Input.Password" autocomplete="new-password" />
+      <span asp-validation-for="Input.Password" class="field-error"></span>
+      <span class="field-hint">At least six characters.</span>
+    </div>
+    <div class="field">
+      <label asp-for="Input.ConfirmPassword"></label>
+      <input asp-for="Input.ConfirmPassword" autocomplete="new-password" />
+      <span asp-validation-for="Input.ConfirmPassword" class="field-error"></span>
+    </div>
+    <p class="actions">
+      <button id="registerSubmit" type="submit" class="btn btn--primary">Create account</button>
+    </p>
+  </form>
+  <p class="auth-foot">
+    Already have one? <a asp-page="/Account/Login">Sign in</a>.
+  </p>
+</section>

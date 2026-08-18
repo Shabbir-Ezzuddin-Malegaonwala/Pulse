@@ -1,6 +1,6 @@
 @model DashboardViewModel
 
-<div id="live">
+<div id="live" class="sections stagger">
   <partial name="_Dashboard" model="Model" />
 </div>
 
@@ -9,7 +9,10 @@
   async function refresh() {
     if (document.hidden) { return; }
     const response = await fetch(location.pathname.replace(/\/$/, '') + '/fragment');
-    if (response.ok) { live.innerHTML = await response.text(); }
+    if (response.ok) {
+      live.classList.remove('stagger');
+      live.innerHTML = await response.text();
+    }
   }
   setInterval(refresh, 10000);
 </script>

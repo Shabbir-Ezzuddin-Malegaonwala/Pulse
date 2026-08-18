@@ -1,16 +1,18 @@
 @model CheckFormViewModel
 @{
-    ViewData["Title"] = "Delete";
-    Layout = "_DashboardLayout";
+  ViewData["Title"] = "Delete";
+  ViewData["Shell"] = "form";
 }
 
-<section class="panel form-panel">
-  <h1>Stop monitoring @Model.Target?</h1>
-  <p>All of its history and outages go with it. This cannot be undone.</p>
+<section class="panel stack t-down">
+  <p class="eyebrow">@Model.SiteName</p>
+  <h1>Stop monitoring this target?</h1>
+  <p class="mono cause-target">@Model.Target</p>
+  <p class="prose">All of its history and outages go with it. This cannot be undone.</p>
   <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
-    <p class="form-actions">
-      <button type="submit" class="door door--danger">Delete</button>
-      <a asp-controller="Sites" asp-action="Index">Cancel</a>
+    <p class="actions">
+      <button type="submit" class="btn btn--danger">Delete</button>
+      <a class="btn btn--ghost" asp-controller="Sites" asp-action="Index">Cancel</a>
     </p>
   </form>
 </section>

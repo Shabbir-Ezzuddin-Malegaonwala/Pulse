@@ -1,0 +1,33 @@
+@{
+  var shell = ViewData["Shell"] as string;
+  var isAuth = shell == "auth";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@ViewData["Title"] &middot; Pulse</title>
+  <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-sans-400.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-mono-400.woff2" crossorigin />
+  <link rel="stylesheet" href="~/css/pulse.css" asp-append-version="true" />
+</head>
+<body>
+  @if (!isAuth)
+  {
+    <header class="masthead">
+      <a class="wordmark" asp-area="" asp-controller="Home" asp-action="Index">Pulse</a>
+      <partial name="_Nav" />
+    </header>
+  }
+  <main class="shell stagger@(shell == "form" ? " shell--form" : string.Empty)@(isAuth ? " shell--auth" : string.Empty)">
+    @if (isAuth)
+    {
+      <p class="auth-mark">
+        <a class="wordmark" asp-area="" asp-controller="Home" asp-action="Index">Pulse</a>
+      </p>
+    }
+    @RenderBody()
+  </main>
+</body>
+</html>

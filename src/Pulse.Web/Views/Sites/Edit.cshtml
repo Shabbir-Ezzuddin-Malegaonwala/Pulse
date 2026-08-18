@@ -1,19 +1,22 @@
 @model SiteFormViewModel
 @{
-    ViewData["Title"] = "Rename";
-    Layout = "_DashboardLayout";
+  ViewData["Title"] = "Rename";
+  ViewData["Shell"] = "form";
 }
 
-<section class="panel form-panel">
+<section class="panel stack">
+  <p class="eyebrow">Sites</p>
   <h1>Rename</h1>
-  <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-    <div asp-validation-summary="ModelOnly" class="field-error" role="alert"></div>
-    <label asp-for="Name">Name</label>
-    <input asp-for="Name" autocomplete="off" />
-    <span asp-validation-for="Name" class="field-error"></span>
-    <p class="form-actions">
-      <button type="submit" class="door door--primary">Save</button>
-      <a asp-action="Index">Cancel</a>
+  <form class="form" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="summary-error" role="alert"></div>
+    <div class="field">
+      <label asp-for="Name">Name</label>
+      <input asp-for="Name" autocomplete="off" />
+      <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+    <p class="actions">
+      <button type="submit" class="btn btn--primary">Save</button>
+      <a class="btn btn--ghost" asp-action="Index">Cancel</a>
     </p>
   </form>
 </section>

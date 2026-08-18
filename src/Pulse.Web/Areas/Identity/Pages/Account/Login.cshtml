@@ -1,0 +1,36 @@
+@page
+@model LoginModel
+@{
+  ViewData["Title"] = "Sign in";
+  ViewData["Shell"] = "auth";
+}
+
+<section class="auth-card stack">
+  <div>
+    <h1>Sign in</h1>
+    <p class="field-hint">Your dashboard is waiting where you left it.</p>
+  </div>
+  <form class="form" method="post" asp-route-returnUrl="@Model.ReturnUrl">
+    <div asp-validation-summary="ModelOnly" class="summary-error" role="alert"></div>
+    <div class="field">
+      <label asp-for="Input.Email"></label>
+      <input asp-for="Input.Email" class="mono" autocomplete="username" inputmode="email" />
+      <span asp-validation-for="Input.Email" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="Input.Password"></label>
+      <input asp-for="Input.Password" autocomplete="current-password" />
+      <span asp-validation-for="Input.Password" class="field-error"></span>
+    </div>
+    <div class="field field--inline">
+      <input asp-for="Input.RememberMe" />
+      <label asp-for="Input.RememberMe"></label>
+    </div>
+    <p class="actions">
+      <button id="loginSubmit" type="submit" class="btn btn--primary">Sign in</button>
+    </p>
+  </form>
+  <p class="auth-foot">
+    No account yet? <a asp-page="/Account/Register">Create one</a>.
+  </p>
+</section>

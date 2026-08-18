@@ -1,12 +1,15 @@
 @using Microsoft.AspNetCore.Identity
 @using Pulse.Web.Domain
 @inject SignInManager<AppUser> SignInManager
+@{
+  var controller = ViewContext.RouteData.Values["controller"] as string;
+}
 
-<nav class="masthead-nav">
+<nav class="nav" aria-label="Primary">
   @if (SignInManager.IsSignedIn(User))
   {
-    <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>
-    <a asp-controller="Sites" asp-action="Index">Sites</a>
+    <a class="@(controller == "Dashboard" ? "is-current" : null)" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+    <a class="@(controller is "Sites" or "Checks" ? "is-current" : null)" asp-controller="Sites" asp-action="Index">Sites</a>
     <a asp-controller="Dashboard" asp-action="Index" asp-fragment="incidents-heading">Incidents</a>
   }
   <partial name="_LoginPartial" />

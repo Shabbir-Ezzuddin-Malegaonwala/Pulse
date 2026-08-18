@@ -1,30 +1,46 @@
 @model DashboardViewModel
 @{
-    var now = DateTimeOffset.UtcNow;
-    var overall = StatusBadges.For(Model.Availability.Overall);
+  var now = DateTimeOffset.UtcNow;
+  var overall = StatusBadges.For(Model.Availability.Overall);
+  var scheduler = Model.Monitoring.IsRunning ? "up" : "down";
 }
 
-<section class="hero tone-@overall.Tone" aria-labelledby="availability-heading">
-  <h1 id="availability-heading" class="section-question">Do I need to worry?</h1>
+<section class="hero t-@overall.Tone" aria-labelledby="availability-heading">
+  <h1 id="availability-heading" class="eyebrow">Do I need to worry?</h1>
   <p class="hero-answer">
-    <span class="mark mark--@overall.Tone" aria-hidden="true"></span>
+    <span class="lamp-dot" aria-hidden="true"></span>
     <span class="hero-headline">@Model.Availability.Headline</span>
   </p>
-  <p class="hero-state">@overall.Label</p>
-  <ul class="counts">
-    <li><span class="count">@Model.Availability.Healthy</span> operational</li>
-    <li><span class="count">@Model.Availability.Degraded</span> degraded</li>
-    <li><span class="count">@Model.Availability.Down</span> down</li>
-    <li><span class="count">@Model.Availability.Paused</span> paused</li>
+  <p class="hero-state lamp-word">@overall.Label</p>
+  <ul class="hero-counts">
+    <li>
+      <span class="count-value">@Model.Availability.Healthy</span>
+      <span class="count-label">operational</span>
+    </li>
+    <li>
+      <span class="count-value">@Model.Availability.Degraded</span>
+      <span class="count-label">degraded</span>
+    </li>
+    <li>
+      <span class="count-value">@Model.Availability.Down</span>
+      <span class="count-label">down</span>
+    </li>
+    <li>
+      <span class="count-value">@Model.Availability.Paused</span>
+      <span class="count-label">paused</span>
+    </li>
   </ul>
 </section>
 
-<section class="panel monitor" aria-labelledby="monitor-heading">
-  <h2 id="monitor-heading" class="section-question">Is the monitor alive?</h2>
-  <dl class="facts">
+<section class="stack" aria-labelledby="monitor-heading">
+  <h2 id="monitor-heading" class="eyebrow">Is the monitor alive?</h2>
+  <dl class="strip t-@scheduler">
     <div>
       <dt>Scheduler</dt>
-      <dd>@(Model.Monitoring.IsRunning ? "Running" : "Not running")</dd>
+      <dd>
+        <span class="beacon" aria-hidden="true"></span>
+        @(Model.Monitoring.IsRunning ? "RUNNING" : "STOPPED")
+      </dd>
     </div>
     <div>
       <dt>Last cycle</dt>
@@ -36,7 +52,7 @@
         }
         else
         {
-          <span class="muted">never</span>
+          <span class="dim">never</span>
         }
       </dd>
     </div>
@@ -50,7 +66,7 @@
         }
         else
         {
-          <span class="muted">none yet</span>
+          <span class="dim">none yet</span>
         }
       </dd>
     </div>
@@ -61,77 +77,101 @@
   </dl>
 </section>
 
-<section class="panel" aria-labelledby="affected-heading">
-  <h2 id="affected-heading" class="section-question">Which site is responsible?</h2>
-  @if (Model.AffectedSites.Count == 0)
-  {
-    <p class="muted">Nothing needs attention.</p>
-  }
-  else
+<section class="panel stack" aria-labelledby="affected-heading">
+  <h2 id="affected-heading" class="eyebrow">Which site is responsible?</h2>
+  @if (Model.AffectedSites.Count > 0)
   {
     <ul class="cards">
       @foreach (var card in Model.AffectedSites)
       {
         var badge = StatusBadges.For(card.Status);
-        <li class="card tone-@badge.Tone">
-          <p class="card-head">
-            <span class="mark mark--@badge.Tone" aria-hidden="true"></span>
+        <li class="card t-@badge.Tone">
+          <div class="card-head">
             <span class="card-name">@card.Name</span>
-            <span class="card-state">@badge.Label</span>
-          </p>
+            <span class="lamp">
+              <span class="lamp-dot" aria-hidden="true"></span>
+              <span class="lamp-word">@badge.Label</span>
+            </span>
+          </div>
           <p class="card-coverage">@card.HealthyCount of @card.TotalCount checks healthy</p>
           @if (card.Cause is CauseViewModel cause)
           {
-            <p class="cause">
-              <span class="cause-name">
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                  <a asp-controller="Checks" asp-action="Detail" asp-route-id="@cause.CheckId">@cause.CheckName</a>
-                }
-                else
-                {
-                  @cause.CheckName
-                }
-              </span>
-              <span class="cause-detail">@cause.Detail</span>
-              <span class="cause-duration">for @Elapsed.Describe(cause.Duration)</span>
-            </p>
+            <div class="cause">
+              <span class="cause-label">Cause</span>
+              <p class="cause-body">
+                <span class="cause-target">
+                  @if (User.Identity?.IsAuthenticated == true)
+                  {
+                    <a asp-controller="Checks" asp-action="Detail" asp-route-id="@cause.CheckId">@cause.CheckName</a>
+                  }
+                  else
+                  {
+                    @cause.CheckName
+                  }
+                </span>
+                <span class="cause-detail">@cause.Detail</span>
+                <span class="cause-duration">for @Elapsed.Describe(cause.Duration)</span>
+              </p>
+            </div>
           }
         </li>
       }
     </ul>
   }
+  else if (Model.HealthySites.Count == 0)
+  {
+    <div class="empty">
+      <p>Nothing is being watched yet. Name a site, then add the addresses to watch under it.</p>
+      @if (User.Identity?.IsAuthenticated == true)
+      {
+        <a class="btn btn--primary" asp-controller="Sites" asp-action="Create">Add your first site</a>
+      }
+    </div>
+  }
+  else
+  {
+    <p class="empty">Every target answered on its last probe. Nothing needs attention.</p>
+  }
 </section>
 
-<section class="panel" aria-labelledby="incidents-heading">
-  <h2 id="incidents-heading" class="section-question">What just changed?</h2>
+<section class="panel stack" aria-labelledby="incidents-heading">
+  <h2 id="incidents-heading" class="eyebrow">What just changed?</h2>
   @if (Model.SeededBefore is DateTimeOffset seeded)
   {
-    <p class="disclosure">
+    <p class="notice">
       Demo history before @seeded.UtcDateTime.ToString("d MMMM yyyy", CultureInfo.InvariantCulture).
       Live monitoring begins at application startup.
     </p>
   }
   @if (Model.RecentIncidents.Count == 0)
   {
-    <p class="muted">No confirmed outages recorded.</p>
+    <p class="empty">No outage has been confirmed. Single failures that never repeated are listed below, under observations.</p>
   }
   else
   {
-    <div class="scroller">
+    <div class="scroll">
       <table>
         <thead>
-          <tr><th scope="col">When</th><th scope="col">Target</th><th scope="col">What</th></tr>
+          <tr>
+            <th scope="col">When</th>
+            <th scope="col">Target</th>
+            <th scope="col">What</th>
+          </tr>
         </thead>
         <tbody>
           @foreach (var row in Model.RecentIncidents)
           {
             <tr>
-              <td><time datetime="@row.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
-                        title="@row.At.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(row.At, now)</time></td>
-              <td><span class="target">@row.SiteName</span><span class="target-sub">@row.CheckName</span></td>
               <td>
-                <span class="tag tag--@(row.IsResolved ? "resolved" : "open")">@(row.IsResolved ? "Resolved" : "Open")</span>
+                <time datetime="@row.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
+                      title="@row.At.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(row.At, now)</time>
+              </td>
+              <td>
+                <span class="target">@row.SiteName</span>
+                <span class="target-sub">@row.CheckName</span>
+              </td>
+              <td class="@(row.IsResolved ? "t-up" : "t-down")">
+                <span class="chip">@(row.IsResolved ? "Resolved" : "Open")</span>
                 @row.What
               </td>
             </tr>
@@ -142,41 +182,68 @@
   }
 </section>
 
-<section class="panel secondary" aria-labelledby="observations-heading">
-  <h2 id="observations-heading">Recent observations</h2>
-  <p class="section-note">Every probe result, including failures that were not confirmed as an outage.</p>
-  <div class="scroller">
-    <table>
-      <thead>
-        <tr><th scope="col">When</th><th scope="col">Target</th><th scope="col">What</th><th scope="col">Why no outage</th></tr>
-      </thead>
-      <tbody>
-        @foreach (var row in Model.RecentObservations)
-        {
+<section class="panel panel--quiet stack" aria-labelledby="observations-heading">
+  <h2 id="observations-heading" class="eyebrow">Recent observations</h2>
+  <p class="prose">Every probe result, including failures that were not confirmed as an outage.</p>
+  @if (Model.RecentObservations.Count == 0)
+  {
+    <p class="empty">No probe has run yet. The first results appear within one interval.</p>
+  }
+  else
+  {
+    <div class="scroll">
+      <table>
+        <thead>
           <tr>
-            <td><time datetime="@row.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
-                      title="@row.At.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(row.At, now)</time></td>
-            <td><span class="target">@row.SiteName</span><span class="target-sub">@row.CheckName</span></td>
-            <td>@row.What</td>
-            <td>@(row.WhyNoIncident ?? string.Empty)</td>
+            <th scope="col">When</th>
+            <th scope="col">Target</th>
+            <th scope="col">What</th>
+            <th scope="col">Why no outage</th>
           </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          @foreach (var row in Model.RecentObservations)
+          {
+            <tr>
+              <td>
+                <time datetime="@row.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
+                      title="@row.At.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@Elapsed.Since(row.At, now)</time>
+              </td>
+              <td>
+                <span class="target">@row.SiteName</span>
+                <span class="target-sub">@row.CheckName</span>
+              </td>
+              <td>@row.What</td>
+              <td class="dim">@(row.WhyNoIncident ?? string.Empty)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 </section>
 
-<details class="panel quiet">
+<details class="panel">
   <summary>Healthy sites (@Model.HealthySites.Count)</summary>
-  <ul class="plain">
-    @foreach (var card in Model.HealthySites)
-    {
-      var badge = StatusBadges.For(card.Status);
-      <li>
-        <span class="mark mark--@badge.Tone" aria-hidden="true"></span>
-        @card.Name
-        <span class="muted">@badge.Label, @card.HealthyCount of @card.TotalCount checks healthy</span>
-      </li>
-    }
-  </ul>
+  @if (Model.HealthySites.Count == 0)
+  {
+    <p class="empty">Nothing is reporting healthy yet.</p>
+  }
+  else
+  {
+    <ul class="roster">
+      @foreach (var card in Model.HealthySites)
+      {
+        var badge = StatusBadges.For(card.Status);
+        <li class="t-@badge.Tone">
+          <span class="lamp">
+            <span class="lamp-dot" aria-hidden="true"></span>
+            <span class="lamp-word">@badge.Label</span>
+          </span>
+          <span class="roster-name">@card.Name</span>
+          <span class="roster-meta">@card.HealthyCount of @card.TotalCount checks healthy</span>
+        </li>
+      }
+    </ul>
+  }
 </details>

@@ -1,19 +1,23 @@
 @model SiteFormViewModel
 @{
-    ViewData["Title"] = "Add a site";
-    Layout = "_DashboardLayout";
+  ViewData["Title"] = "Add a site";
+  ViewData["Shell"] = "form";
 }
 
-<section class="panel form-panel">
+<section class="panel stack">
+  <p class="eyebrow">Sites</p>
   <h1>Add a site</h1>
-  <form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="field-error" role="alert"></div>
-    <label asp-for="Name">Name</label>
-    <input asp-for="Name" autocomplete="off" />
-    <span asp-validation-for="Name" class="field-error"></span>
-    <p class="form-actions">
-      <button type="submit" class="door door--primary">Add</button>
-      <a asp-action="Index">Cancel</a>
+  <form class="form" asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="summary-error" role="alert"></div>
+    <div class="field">
+      <label asp-for="Name">Name</label>
+      <input asp-for="Name" autocomplete="off" />
+      <span asp-validation-for="Name" class="field-error"></span>
+      <span class="field-hint">A name you will recognise at 2am, such as the shop it belongs to.</span>
+    </div>
+    <p class="actions">
+      <button type="submit" class="btn btn--primary">Add</button>
+      <a class="btn btn--ghost" asp-action="Index">Cancel</a>
     </p>
   </form>
 </section>

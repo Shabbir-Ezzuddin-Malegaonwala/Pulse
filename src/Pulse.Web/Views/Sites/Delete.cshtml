@@ -1,16 +1,19 @@
 @model SiteFormViewModel
 @{
-    ViewData["Title"] = "Delete";
-    Layout = "_DashboardLayout";
+  ViewData["Title"] = "Delete";
+  ViewData["Shell"] = "form";
 }
 
-<section class="panel form-panel">
+<section class="panel stack t-down">
+  <p class="eyebrow">Sites</p>
   <h1>Delete @Model.Name?</h1>
-  <p>Every check underneath it, and all of their history, goes with it. This cannot be undone.</p>
+  <p class="prose">
+    Every check underneath it, and all of their history, goes with it. This cannot be undone.
+  </p>
   <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
-    <p class="form-actions">
-      <button type="submit" class="door door--danger">Delete</button>
-      <a asp-action="Index">Cancel</a>
+    <p class="actions">
+      <button type="submit" class="btn btn--danger">Delete</button>
+      <a class="btn btn--ghost" asp-action="Index">Cancel</a>
     </p>
   </form>
 </section>

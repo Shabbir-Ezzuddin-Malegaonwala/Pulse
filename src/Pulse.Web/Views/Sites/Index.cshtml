@@ -1,61 +1,82 @@
 @model IReadOnlyList<SiteRowViewModel>
 @{
-    ViewData["Title"] = "Sites";
-    Layout = "_DashboardLayout";
+  ViewData["Title"] = "Sites";
 }
 
 <div class="page-head">
   <h1>Sites</h1>
-  <a class="door door--primary" asp-action="Create">Add a site</a>
+  <a class="btn btn--primary" asp-action="Create">Add a site</a>
 </div>
 
 @if (Model.Count == 0)
 {
-  <p class="panel muted">Nothing is being monitored yet. Add a site, then add the addresses to watch under it.</p>
+  <section class="panel">
+    <div class="empty">
+      <p>Nothing is being watched yet. Name a site, then add the addresses to watch under it.</p>
+      <a class="btn btn--primary" asp-action="Create">Add your first site</a>
+    </div>
+  </section>
 }
 
 @foreach (var row in Model)
 {
   var badge = StatusBadges.For(row.Status);
-  <section class="panel">
-    <p class="card-head">
-      <span class="mark mark--@badge.Tone" aria-hidden="true"></span>
+  <section class="panel stack t-@badge.Tone">
+    <div class="card-head">
       <span class="card-name">@row.Name</span>
-      <span class="card-state">@badge.Label</span>
-      <span class="muted">@row.CheckCount monitored</span>
+      <span class="lamp">
+        <span class="lamp-dot" aria-hidden="true"></span>
+        <span class="lamp-word">@badge.Label</span>
+      </span>
+    </div>
+    <p class="actions">
+      <a class="btn btn--ghost" asp-controller="Checks" asp-action="Create" asp-route-siteId="@row.Id">Add a check</a>
+      <a class="btn btn--ghost" asp-action="Edit" asp-route-id="@row.Id">Rename</a>
+      <a class="btn btn--danger" asp-action="Delete" asp-route-id="@row.Id">Delete</a>
     </p>
-    <p class="row-actions">
-      <a asp-controller="Checks" asp-action="Create" asp-route-siteId="@row.Id">Add a check</a>
-      <a asp-action="Edit" asp-route-id="@row.Id">Rename</a>
-      <a asp-action="Delete" asp-route-id="@row.Id">Delete</a>
-    </p>
-    @if (row.Checks.Count > 0)
+    @if (row.Checks.Count == 0)
     {
-      <table>
-        <thead>
-          <tr><th scope="col">Target</th><th scope="col">State</th><th scope="col">Actions</th></tr>
-        </thead>
-        <tbody>
-          @foreach (var monitored in row.Checks)
-          {
+      <p class="empty">Nothing is being probed under this name yet. Add the first address to watch.</p>
+    }
+    else
+    {
+      <div class="scroll">
+        <table>
+          <thead>
             <tr>
-              <td>@monitored.Target</td>
-              <td>@(monitored.IsEnabled ? StatusBadges.For(monitored.Status).Label : "Paused")</td>
-              <td class="row-actions">
-                <a asp-controller="Checks" asp-action="Detail" asp-route-id="@monitored.Id">History</a>
-                <a asp-controller="Checks" asp-action="Edit" asp-route-id="@monitored.Id">Edit</a>
-                <form asp-controller="Checks"
-                      asp-action="@(monitored.IsEnabled ? "Pause" : "Resume")"
-                      asp-route-id="@monitored.Id"
-                      method="post">
-                  <button type="submit" class="linkish">@(monitored.IsEnabled ? "Pause" : "Resume")</button>
-                </form>
-                <a asp-controller="Checks" asp-action="Delete" asp-route-id="@monitored.Id">Delete</a>
-              </td>
+              <th scope="col">Target</th>
+              <th scope="col">State</th>
+              <th scope="col">Actions</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @foreach (var monitored in row.Checks)
+            {
+              var state = monitored.IsEnabled ? StatusBadges.For(monitored.Status) : StatusBadges.For(CheckStatus.Paused);
+              <tr class="t-@state.Tone">
+                <td class="target">@monitored.Target</td>
+                <td>
+                  <span class="lamp">
+                    <span class="lamp-dot" aria-hidden="true"></span>
+                    <span class="lamp-word">@state.Label</span>
+                  </span>
+                </td>
+                <td class="actions">
+                  <a asp-controller="Checks" asp-action="Detail" asp-route-id="@monitored.Id">History</a>
+                  <a asp-controller="Checks" asp-action="Edit" asp-route-id="@monitored.Id">Edit</a>
+                  <form asp-controller="Checks"
+                        asp-action="@(monitored.IsEnabled ? "Pause" : "Resume")"
+                        asp-route-id="@monitored.Id"
+                        method="post">
+                    <button type="submit" class="btn btn--link">@(monitored.IsEnabled ? "Pause" : "Resume")</button>
+                  </form>
+                  <a asp-controller="Checks" asp-action="Delete" asp-route-id="@monitored.Id">Delete</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     }
   </section>
 }

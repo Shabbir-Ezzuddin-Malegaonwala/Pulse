@@ -2,26 +2,25 @@
 @using Pulse.Web.Domain
 @inject SignInManager<AppUser> SignInManager
 @{
-    ViewData["Title"] = "Pulse";
-    Layout = "_DashboardLayout";
+  ViewData["Title"] = "Availability monitoring";
 }
 
-<section class="panel doorway">
-  <h1>Pulse</h1>
-  <p>
-    Pulse watches the web addresses and ports you give it on a fixed schedule, records every probe,
-    and opens an outage only once a failure repeats often enough to be real. The dashboard answers
-    one question: do you need to worry right now?
+<section class="panel doorway stack">
+  <p class="eyebrow">Availability monitoring</p>
+  <h1>Is it up?</h1>
+  <p class="lede">
+    Pulse probes the addresses and ports you give it on a fixed schedule, records every result, and
+    opens an outage only once a failure repeats often enough to be real.
   </p>
   <p class="doors">
     @if (SignInManager.IsSignedIn(User))
     {
-      <a class="door door--primary" asp-controller="Dashboard" asp-action="Index">Go to your dashboard</a>
+      <a class="btn btn--primary" asp-controller="Dashboard" asp-action="Index">Go to your dashboard</a>
     }
     else
     {
-      <a class="door door--primary" asp-controller="Dashboard" asp-action="Demo">View live demo</a>
-      <a class="door" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+      <a class="btn btn--primary" asp-controller="Dashboard" asp-action="Demo">View live demo</a>
+      <a class="btn btn--ghost" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
     }
   </p>
 </section>
