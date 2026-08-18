@@ -23,7 +23,7 @@ public sealed class CheckDetailTests(PostgresFixture fixture) : IDisposable
             Assert.Empty(await before.CheckResults.Where(r => r.CheckId == checkId).ToListAsync());
         }
 
-        var response = await browser.SubmitAsync(path, path + "/run", []);
+        var response = await browser.SubmitAsync(path, [], actionContains: "/run");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 

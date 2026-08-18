@@ -1,6 +1,11 @@
 @using Microsoft.AspNetCore.Identity
 @using Pulse.Web.Domain
 @inject SignInManager<AppUser> SignInManager
+@{
+  var route = ViewContext.RouteData.Values;
+  // The landing hero already offers "Sign in", and the same door twice reads as two doors.
+  var heroOffersSignIn = route["controller"] as string == "Home" && route["action"] as string == "Index";
+}
 
 <span class="nav-account">
   @if (SignInManager.IsSignedIn(User))
@@ -15,7 +20,10 @@
   }
   else
   {
-    <a asp-area="Identity" asp-page="/Account/Login">Sign in</a>
-    <a asp-area="Identity" asp-page="/Account/Register">Create an account</a>
+    @if (!heroOffersSignIn)
+    {
+      <a asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+    }
+    <a class="btn btn--primary" asp-area="Identity" asp-page="/Account/Register">Sign up</a>
   }
 </span>

@@ -15,7 +15,8 @@ public sealed class SitesController(ISiteService sites) : Controller
     [HttpGet("create")]
     public IActionResult Create() => View(new SiteFormViewModel());
 
-    [HttpPost("")]
+    // Same URL as the GET so asp-action="Create" resolves to a route that accepts the post.
+    [HttpPost("create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(SiteFormViewModel form, CancellationToken cancellationToken)
     {

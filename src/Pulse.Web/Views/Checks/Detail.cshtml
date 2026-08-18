@@ -18,8 +18,7 @@
   <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
 </p>
 
-<section class="panel stack t-@badge.Tone" aria-labelledby="now-heading">
-  <h2 id="now-heading" class="eyebrow">What is it doing right now?</h2>
+<section class="panel stack t-@badge.Tone" aria-label="Current state">
   <dl class="readouts">
     <div>
       <dt>State</dt>
@@ -70,7 +69,7 @@
 </section>
 
 <section class="panel stack" aria-labelledby="uptime-heading">
-  <h2 id="uptime-heading" class="eyebrow">Has it been reliable?</h2>
+  <h2 id="uptime-heading" class="label">Uptime</h2>
   <ul class="figures">
     @foreach (var window in Model.Uptime)
     {
@@ -119,7 +118,7 @@
 </section>
 
 <section class="panel stack" aria-labelledby="outages-heading">
-  <h2 id="outages-heading" class="eyebrow">What happened?</h2>
+  <h2 id="outages-heading" class="label">Outages</h2>
   @if (Model.SeededBefore is DateTimeOffset seeded)
   {
     <p class="notice">
@@ -169,7 +168,7 @@
 </section>
 
 <section class="panel panel--quiet stack" aria-labelledby="observations-heading">
-  <h2 id="observations-heading" class="eyebrow">Recent observations</h2>
+  <h2 id="observations-heading" class="label">Recent observations</h2>
   @if (Model.Observations.Count == 0)
   {
     <p class="empty">No probe has run yet. Use Run now to take the first reading.</p>

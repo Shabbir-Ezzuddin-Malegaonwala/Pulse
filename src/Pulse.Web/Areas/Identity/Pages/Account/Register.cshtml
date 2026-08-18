@@ -1,13 +1,13 @@
 @page
 @model RegisterModel
 @{
-  ViewData["Title"] = "Create an account";
+  ViewData["Title"] = "Sign up";
   ViewData["Shell"] = "auth";
 }
 
 <section class="auth-card stack">
   <div>
-    <h1>Create an account</h1>
+    <h1>Sign up</h1>
     <p class="field-hint">One account watches one organisation's addresses.</p>
   </div>
   <form class="form" method="post" asp-route-returnUrl="@Model.ReturnUrl">

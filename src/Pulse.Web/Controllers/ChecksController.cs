@@ -39,7 +39,8 @@ public sealed class ChecksController(ICheckService checks, ISiteService sites, I
         return name is null ? NotFound() : View(new CheckFormViewModel { SiteId = siteId, SiteName = name });
     }
 
-    [HttpPost("/sites/{siteId:guid}/checks")]
+    // Same URL as the GET so asp-action="Create" resolves to a route that accepts the post.
+    [HttpPost("/sites/{siteId:guid}/checks/create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Guid siteId, CheckFormViewModel form, CancellationToken cancellationToken)
     {

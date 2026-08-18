@@ -5,7 +5,7 @@
 }
 
 <section class="panel stack">
-  <p class="eyebrow">@Model.SiteName</p>
+  <p class="label">@Model.SiteName</p>
   <h1>Add a check</h1>
   <form class="form" asp-action="Create" asp-route-siteId="@Model.SiteId" method="post">
     <partial name="_Fields" model="Model" />

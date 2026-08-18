@@ -5,7 +5,7 @@
 }
 
 <section class="panel stack">
-  <p class="eyebrow">@Model.SiteName</p>
+  <p class="label">@Model.SiteName</p>
   <h1 class="mono">@Model.Target</h1>
   <form class="form" asp-action="Edit" asp-route-id="@Model.Id" method="post">
     <partial name="_Fields" model="Model" />

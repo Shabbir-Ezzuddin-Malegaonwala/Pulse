@@ -1,6 +1,13 @@
 @{
   var shell = ViewData["Shell"] as string;
   var isAuth = shell == "auth";
+  var width = shell switch
+  {
+    "form" => " shell--form",
+    "auth" => " shell--auth",
+    "landing" => " shell--landing",
+    _ => string.Empty,
+  };
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -9,6 +16,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>@ViewData["Title"] &middot; Pulse</title>
   <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-sans-400.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-sans-600.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-mono-400.woff2" crossorigin />
   <link rel="stylesheet" href="~/css/pulse.css" asp-append-version="true" />
 </head>
@@ -20,7 +28,7 @@
       <partial name="_Nav" />
     </header>
   }
-  <main class="shell stagger@(shell == "form" ? " shell--form" : string.Empty)@(isAuth ? " shell--auth" : string.Empty)">
+  <main class="shell stagger@(width)">
     @if (isAuth)
     {
       <p class="auth-mark">

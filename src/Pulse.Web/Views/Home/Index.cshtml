@@ -1,26 +1,78 @@
 @using Microsoft.AspNetCore.Identity
 @using Pulse.Web.Domain
 @inject SignInManager<AppUser> SignInManager
+@model DashboardViewModel
 @{
   ViewData["Title"] = "Availability monitoring";
+  ViewData["Shell"] = "landing";
+  var overall = StatusBadges.For(Model.Availability.Overall);
+  var rows = Model.AffectedSites.Concat(Model.HealthySites).Take(4).ToList();
 }
 
-<section class="panel doorway stack">
-  <p class="eyebrow">Availability monitoring</p>
-  <h1>Is it up?</h1>
-  <p class="lede">
-    Pulse probes the addresses and ports you give it on a fixed schedule, records every result, and
-    opens an outage only once a failure repeats often enough to be real.
+<section class="landing">
+  <h1 class="display">Know before your customers do.</h1>
+  <p class="landing-sub">
+    Pulse checks your pages and ports on a fixed schedule, confirms a failure before it calls it an
+    outage, and tells you which page is responsible.
   </p>
-  <p class="doors">
+  <p class="landing-actions">
     @if (SignInManager.IsSignedIn(User))
     {
-      <a class="btn btn--primary" asp-controller="Dashboard" asp-action="Index">Go to your dashboard</a>
+      <a class="btn btn--primary btn--lg" asp-controller="Dashboard" asp-action="Index">Go to your dashboard</a>
     }
     else
     {
-      <a class="btn btn--primary" asp-controller="Dashboard" asp-action="Demo">View live demo</a>
-      <a class="btn btn--ghost" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+      <a class="btn btn--primary btn--lg" asp-controller="Dashboard" asp-action="Demo">View live demo</a>
+      <a class="btn btn--ghost btn--lg" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
     }
   </p>
+
+  <div class="livepanel t-@overall.Tone" aria-label="Live state of the demo account">
+    <div class="livepanel-head">
+      <p class="livepanel-answer">
+        <span class="lamp-dot" aria-hidden="true"></span>
+        <span>@Model.Availability.Headline</span>
+      </p>
+      <p class="livepanel-counts">
+        @Model.Availability.Healthy up &middot; @Model.Availability.Degraded degraded &middot;
+        @Model.Availability.Down down &middot; @Model.Availability.Paused paused
+      </p>
+    </div>
+    @if (rows.Count == 0)
+    {
+      <p class="livepanel-waiting">
+        The demo account is starting up. Its first results appear within one probe interval.
+      </p>
+    }
+    else
+    {
+      <ul class="livepanel-rows">
+        @foreach (var card in rows)
+        {
+          var badge = StatusBadges.For(card.Status);
+          <li class="t-@badge.Tone">
+            <span class="livepanel-site">
+              <span class="lamp">
+                <span class="lamp-dot" aria-hidden="true"></span>
+                <span class="lamp-word">@badge.Label</span>
+              </span>
+              <span>@card.Name</span>
+            </span>
+            <span class="livepanel-meta">
+              @if (card.Cause is CauseViewModel cause)
+              {
+                <span class="livepanel-target">@cause.CheckName</span>
+                <span>@cause.Detail</span>
+                <span>for @Elapsed.Describe(cause.Duration)</span>
+              }
+              else
+              {
+                <span class="livepanel-target">@card.HealthyCount of @card.TotalCount answering</span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
 </section>
