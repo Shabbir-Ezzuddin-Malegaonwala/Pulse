@@ -218,3 +218,117 @@ a, summary:focus-visible, [tabindex]:focus-visible { outline-offset: 2px; }
   .page { padding: 1.25rem 0.9rem 3rem; gap: 1.5rem; }
   .panel, .hero { padding: 1.15rem; }
 }
+
+.masthead { justify-content: space-between; }
+
+.wordmark { color: inherit; text-decoration: none; }
+
+.masthead-nav {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.masthead-nav a, .masthead-nav .nav-link {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.masthead-nav a:hover { color: var(--ink); text-decoration: underline; }
+
+.masthead-nav .navbar-nav {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.banner {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  border-left: 5px solid var(--unknown);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink-soft);
+}
+
+.doorway h1 { margin-top: 0; }
+
+.doors { display: flex; gap: 1rem; align-items: center; margin-bottom: 0; }
+
+.door {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.door--primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.door--danger { background: var(--down); color: var(--paper); border-color: var(--down); }
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-head h1 { margin: 0; font-size: 1.4rem; }
+
+.row-actions { display: flex; gap: 0.9rem; align-items: baseline; margin: 0.5rem 0 0; }
+
+.row-actions form { display: inline; margin: 0; }
+
+.linkish {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ink-soft);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.form-panel label { display: block; margin: 1rem 0 0.25rem; font-size: 0.9rem; color: var(--ink-soft); }
+
+.form-panel label.inline { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+.form-panel input[type="text"],
+.form-panel input[type="number"],
+.form-panel input:not([type]),
+.form-panel select {
+  width: 100%;
+  max-width: 26rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  font: inherit;
+  background: var(--card);
+}
+
+.form-panel input[type="checkbox"] { width: auto; }
+
+.form-panel fieldset {
+  margin: 1.25rem 0;
+  padding: 0.5rem 1rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.form-panel legend { color: var(--ink-soft); font-size: 0.85rem; padding: 0 0.4rem; }
+
+.form-actions { display: flex; gap: 1rem; align-items: center; margin-top: 1.5rem; }
+
+.field-error { display: block; color: var(--down); font-size: 0.9rem; }
+
+.hint { color: var(--ink-soft); font-size: 0.85rem; margin: 0.35rem 0 0; }

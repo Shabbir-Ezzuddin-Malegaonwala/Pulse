@@ -1,8 +1,27 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using Microsoft.AspNetCore.Identity
+@using Pulse.Web.Domain
+@inject SignInManager<AppUser> SignInManager
+@{
+    ViewData["Title"] = "Pulse";
+    Layout = "_DashboardLayout";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="panel doorway">
+  <h1>Pulse</h1>
+  <p>
+    Pulse watches the web addresses and ports you give it on a fixed schedule, records every probe,
+    and opens an outage only once a failure repeats often enough to be real. The dashboard answers
+    one question: do you need to worry right now?
+  </p>
+  <p class="doors">
+    @if (SignInManager.IsSignedIn(User))
+    {
+      <a class="door door--primary" asp-controller="Dashboard" asp-action="Index">Go to your dashboard</a>
+    }
+    else
+    {
+      <a class="door door--primary" asp-controller="Dashboard" asp-action="Demo">View live demo</a>
+      <a class="door" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+    }
+  </p>
+</section>

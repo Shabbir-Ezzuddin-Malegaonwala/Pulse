@@ -6,6 +6,7 @@ using Pulse.Web.Dashboard;
 using Pulse.Web.Data;
 using Pulse.Web.Demo;
 using Pulse.Web.Domain;
+using Pulse.Web.Management;
 using Pulse.Web.Probing;
 using Pulse.Web.Tenancy;
 
@@ -21,7 +22,8 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITenantContext, ClaimsTenantContext>();
 
-builder.Services.AddDefaultIdentity<AppUser>(options => options.SignIn.RequireConfirmedAccount = true)
+// Email confirmation returns once a mail sender is configured; until then it would lock every new account out.
+builder.Services.AddDefaultIdentity<AppUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<IdentityRole<Guid>>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddClaimsPrincipalFactory<TenantUserClaimsPrincipalFactory>();
@@ -55,6 +57,9 @@ builder.Services.AddScoped<ICheckRunner, CheckRunner>();
 builder.Services.AddScoped<IDueCheckProvider, DueCheckProvider>();
 builder.Services.AddSingleton<MonitoringHeartbeat>();
 builder.Services.AddScoped<IDashboardProjection, DashboardProjection>();
+builder.Services.AddSingleton<ICheckTargetParser, CheckTargetParser>();
+builder.Services.AddScoped<ISiteService, SiteService>();
+builder.Services.AddScoped<ICheckService, CheckService>();
 
 if (builder.Environment.IsDevelopment())
 {
@@ -90,7 +95,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Dashboard}/{action=Index}/{id?}")
+    pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 app.MapRazorPages()

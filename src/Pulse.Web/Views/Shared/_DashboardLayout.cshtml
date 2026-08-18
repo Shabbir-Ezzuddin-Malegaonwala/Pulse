@@ -8,8 +8,8 @@
 </head>
 <body>
   <header class="masthead">
-    <span class="wordmark">Pulse</span>
-    <span class="masthead-note">Public demo view, read only</span>
+    <a class="wordmark" asp-controller="Home" asp-action="Index">Pulse</a>
+    <partial name="_Nav" />
   </header>
   <main class="page">
     @RenderBody()

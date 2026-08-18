@@ -10,7 +10,9 @@ namespace Pulse.Web.Data;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, ITenantContext tenantContext)
     : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options)
 {
-    public Guid CurrentTenantId { get; } = tenantContext.TenantId;
+    // Read live, never snapshotted: the identity cookie handler resolves this context while validating
+    // the security stamp, which is before HttpContext.User carries the tenant claim.
+    public Guid CurrentTenantId => tenantContext.TenantId;
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<Site> Sites => Set<Site>();

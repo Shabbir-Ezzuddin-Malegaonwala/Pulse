@@ -1,0 +1,17 @@
+@model CheckFormViewModel
+@{
+    ViewData["Title"] = "Edit";
+    Layout = "_DashboardLayout";
+}
+
+<section class="panel form-panel">
+  <h1>Edit @Model.Target</h1>
+  <p class="muted">Under @Model.SiteName.</p>
+  <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <partial name="_Fields" model="Model" />
+    <p class="form-actions">
+      <button type="submit" class="door door--primary">Save</button>
+      <a asp-controller="Sites" asp-action="Index">Cancel</a>
+    </p>
+  </form>
+</section>

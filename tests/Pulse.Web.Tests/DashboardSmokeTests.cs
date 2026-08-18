@@ -1,9 +1,6 @@
 using System.Net;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using Pulse.Web.Checking;
 using Pulse.Web.Dashboard;
 using Pulse.Web.Demo;
 
@@ -15,11 +12,24 @@ public sealed class DashboardSmokeTests(PostgresFixture fixture) : IDisposable
     private readonly PulseApplication _application = new(fixture.ConnectionString);
 
     [Fact]
-    public async Task TheDoorwayRendersTheAnswerAndTheSitesBehindIt()
+    public async Task TheLandingPageOffersBothDoors()
     {
         using var client = _application.CreateClient();
 
         var response = await client.GetAsync(new Uri("/", UriKind.Relative));
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("View live demo", body, StringComparison.Ordinal);
+        Assert.Contains("Sign in", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheDemoRendersTheAnswerAndTheSitesBehindIt()
+    {
+        using var client = _application.CreateClient();
+
+        var response = await client.GetAsync(new Uri("/demo", UriKind.Relative));
         var body = await response.Content.ReadAsStringAsync();
 
         using var scope = _application.Services.CreateScope();
@@ -28,6 +38,7 @@ public sealed class DashboardSmokeTests(PostgresFixture fixture) : IDisposable
             .ForTenantAsync(DemoData.TenantId, CancellationToken.None);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Read-only demo", body, StringComparison.Ordinal);
         Assert.Contains(expected.Availability.Headline, body, StringComparison.Ordinal);
         Assert.Contains(DemoData.Primary.Name, body, StringComparison.Ordinal);
         Assert.Contains(DemoData.Secondary.Name, body, StringComparison.Ordinal);
@@ -39,10 +50,27 @@ public sealed class DashboardSmokeTests(PostgresFixture fixture) : IDisposable
     {
         using var client = _application.CreateClient();
 
-        var body = await client.GetStringAsync(new Uri("/Dashboard/Fragment", UriKind.Relative));
+        var body = await client.GetStringAsync(new Uri("/demo/fragment", UriKind.Relative));
 
         Assert.DoesNotContain("<html", body, StringComparison.Ordinal);
         Assert.Contains("Recent observations", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheSignedInDoorsRefuseAnAnonymousVisitor()
+    {
+        using var client = _application.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+        });
+
+        foreach (var path in new[] { "/dashboard", "/sites" })
+        {
+            var response = await client.GetAsync(new Uri(path, UriKind.Relative));
+
+            Assert.Equal(HttpStatusCode.Found, response.StatusCode);
+            Assert.Contains("/Identity/Account/Login", response.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        }
     }
 
     [Theory]
@@ -58,18 +86,4 @@ public sealed class DashboardSmokeTests(PostgresFixture fixture) : IDisposable
     }
 
     public void Dispose() => _application.Dispose();
-
-    private sealed class PulseApplication : WebApplicationFactory<Program>
-    {
-        public PulseApplication(string connectionString)
-        {
-            Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");
-            Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", connectionString);
-        }
-
-        // The seeder must run, but a live scheduler would probe a port the test server never binds.
-        protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-            builder.ConfigureTestServices(services =>
-                services.Remove(services.First(d => d.ImplementationType == typeof(CheckSchedulerService))));
-    }
 }

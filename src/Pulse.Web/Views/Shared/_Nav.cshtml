@@ -1,0 +1,13 @@
+@using Microsoft.AspNetCore.Identity
+@using Pulse.Web.Domain
+@inject SignInManager<AppUser> SignInManager
+
+<nav class="masthead-nav">
+  @if (SignInManager.IsSignedIn(User))
+  {
+    <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+    <a asp-controller="Sites" asp-action="Index">Sites</a>
+    <a asp-controller="Dashboard" asp-action="Index" asp-fragment="incidents-heading">Incidents</a>
+  }
+  <partial name="_LoginPartial" />
+</nav>

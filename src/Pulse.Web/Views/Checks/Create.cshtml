@@ -1,0 +1,16 @@
+@model CheckFormViewModel
+@{
+    ViewData["Title"] = "Add a check";
+    Layout = "_DashboardLayout";
+}
+
+<section class="panel form-panel">
+  <h1>Add a check to @Model.SiteName</h1>
+  <form asp-action="Create" asp-route-siteId="@Model.SiteId" method="post">
+    <partial name="_Fields" model="Model" />
+    <p class="form-actions">
+      <button type="submit" class="door door--primary">Add</button>
+      <a asp-controller="Sites" asp-action="Index">Cancel</a>
+    </p>
+  </form>
+</section>

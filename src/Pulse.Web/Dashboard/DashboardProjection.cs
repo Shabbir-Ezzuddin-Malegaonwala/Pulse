@@ -19,7 +19,7 @@ public sealed class DashboardProjection(
 
     public async Task<DashboardViewModel> ForTenantAsync(Guid tenantId, CancellationToken cancellationToken)
     {
-        // The dashboard is read by an anonymous visitor, so the tenant comes from the route rather than a
+        // The demo is read by an anonymous visitor, so the tenant is passed in rather than read from a
         // claim; the filtered context still proves the read is confined to that tenant.
         await using var context = new ApplicationDbContext(options, new MutableTenantContext { TenantId = tenantId });
 

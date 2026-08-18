@@ -1,0 +1,60 @@
+@model IReadOnlyList<SiteRowViewModel>
+@{
+    ViewData["Title"] = "Sites";
+    Layout = "_DashboardLayout";
+}
+
+<div class="page-head">
+  <h1>Sites</h1>
+  <a class="door door--primary" asp-action="Create">Add a site</a>
+</div>
+
+@if (Model.Count == 0)
+{
+  <p class="panel muted">Nothing is being monitored yet. Add a site, then add the addresses to watch under it.</p>
+}
+
+@foreach (var row in Model)
+{
+  var badge = StatusBadges.For(row.Status);
+  <section class="panel">
+    <p class="card-head">
+      <span class="mark mark--@badge.Tone" aria-hidden="true"></span>
+      <span class="card-name">@row.Name</span>
+      <span class="card-state">@badge.Label</span>
+      <span class="muted">@row.CheckCount monitored</span>
+    </p>
+    <p class="row-actions">
+      <a asp-controller="Checks" asp-action="Create" asp-route-siteId="@row.Id">Add a check</a>
+      <a asp-action="Edit" asp-route-id="@row.Id">Rename</a>
+      <a asp-action="Delete" asp-route-id="@row.Id">Delete</a>
+    </p>
+    @if (row.Checks.Count > 0)
+    {
+      <table>
+        <thead>
+          <tr><th scope="col">Target</th><th scope="col">State</th><th scope="col">Actions</th></tr>
+        </thead>
+        <tbody>
+          @foreach (var monitored in row.Checks)
+          {
+            <tr>
+              <td>@monitored.Target</td>
+              <td>@(monitored.IsEnabled ? StatusBadges.For(monitored.Status).Label : "Paused")</td>
+              <td class="row-actions">
+                <a asp-controller="Checks" asp-action="Edit" asp-route-id="@monitored.Id">Edit</a>
+                <form asp-controller="Checks"
+                      asp-action="@(monitored.IsEnabled ? "Pause" : "Resume")"
+                      asp-route-id="@monitored.Id"
+                      method="post">
+                  <button type="submit" class="linkish">@(monitored.IsEnabled ? "Pause" : "Resume")</button>
+                </form>
+                <a asp-controller="Checks" asp-action="Delete" asp-route-id="@monitored.Id">Delete</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}
