@@ -1,5 +1,7 @@
+using System.Net.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Pulse.Web.Checking;
 using Pulse.Web.Data;
 using Pulse.Web.Domain;
 using Pulse.Web.Probing;
@@ -25,13 +27,30 @@ builder.Services.AddDefaultIdentity<AppUser>(options => options.SignIn.RequireCo
 builder.Services.AddSingleton<IDnsResolver, SystemDnsResolver>();
 builder.Services.AddSingleton<IEndpointValidator, EndpointValidator>();
 builder.Services.AddSingleton<ProbeHttpClient>();
+builder.Services.AddSingleton<ProbeTlsCapture>();
 builder.Services.AddHttpClient(ProbeHttpClient.Name)
     .ConfigurePrimaryHttpMessageHandler(services => new SocketsHttpHandler
     {
         // A redirect to an internal address would bypass validation, so a redirect is reported as its status code.
         AllowAutoRedirect = false,
         ConnectCallback = services.GetRequiredService<ProbeHttpClient>().ConnectAsync,
+        SslOptions = new SslClientAuthenticationOptions
+        {
+            RemoteCertificateValidationCallback = services.GetRequiredService<ProbeTlsCapture>().Validate,
+        },
     });
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ICheckProbe, HttpCheckProbe>();
+builder.Services.AddSingleton<ICheckProbe, TcpCheckProbe>();
+builder.Services.AddSingleton<ICheckStateMachine, CheckStateMachine>();
+builder.Services.AddSingleton<INextRunCalculator, NextRunCalculator>();
+builder.Services.AddScoped<IObservationRecorder, ObservationRecorder>();
+builder.Services.AddScoped<IIncidentService, IncidentService>();
+builder.Services.AddScoped<INotificationService, LoggingNotificationService>();
+builder.Services.AddScoped<ICheckRunner, CheckRunner>();
+builder.Services.AddScoped<IDueCheckProvider, DueCheckProvider>();
+builder.Services.AddHostedService<CheckSchedulerService>();
 
 builder.Services.AddControllersWithViews();
 
