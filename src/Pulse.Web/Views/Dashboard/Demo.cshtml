@@ -3,6 +3,11 @@
   ViewData["Title"] = "Live demo";
 }
 
+<div class="page-head">
+  <h1>Live demo</h1>
+  <a class="btn btn--ghost" asp-controller="Status" asp-action="Index" asp-route-tenantId="@Model.TenantId">View public status page</a>
+</div>
+
 <p class="notice">Read-only demo. This is a sample account; nothing here can be changed.</p>
 
 <partial name="_Live" model="Model" />

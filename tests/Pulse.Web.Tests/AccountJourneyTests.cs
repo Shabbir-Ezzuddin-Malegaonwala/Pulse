@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using Microsoft.EntityFrameworkCore;
+using Pulse.Web.Demo;
 using Pulse.Web.Domain;
 using Pulse.Web.Management;
 
@@ -66,7 +67,7 @@ public sealed class AccountJourneyTests(PostgresFixture fixture) : IDisposable
 
         Assert.Contains("mine-only.example", page, StringComparison.Ordinal);
         Assert.DoesNotContain("theirs-only.example", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("pulse-demo.local", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(DemoData.Website.Name, page, StringComparison.Ordinal);
     }
 
     [Fact]

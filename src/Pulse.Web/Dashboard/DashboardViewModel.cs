@@ -3,6 +3,7 @@ using Pulse.Web.Domain;
 namespace Pulse.Web.Dashboard;
 
 public sealed record DashboardViewModel(
+    Guid TenantId,
     AvailabilityViewModel Availability,
     MonitoringHealthViewModel Monitoring,
     IReadOnlyList<SiteCardViewModel> AffectedSites,

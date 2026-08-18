@@ -1,16 +1,15 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Pulse.Web.Dashboard;
-using Pulse.Web.Demo;
+using Pulse.Web.Marketing;
 using Pulse.Web.Models;
 
 namespace Pulse.Web.Controllers;
 
-public class HomeController(IDashboardProjection projection) : Controller
+public class HomeController(ILandingProjection landing) : Controller
 {
     // The landing page shows the demo tenant's real state rather than an invented screenshot.
     public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
-        View(await projection.ForTenantAsync(DemoData.TenantId, cancellationToken));
+        View(await landing.BuildAsync(cancellationToken));
 
     public IActionResult Privacy()
     {

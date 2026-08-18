@@ -1,11 +1,13 @@
 @{
   var shell = ViewData["Shell"] as string;
   var isAuth = shell == "auth";
+  var isLanding = shell == "landing";
+  var isStatus = shell == "status";
   var width = shell switch
   {
     "form" => " shell--form",
     "auth" => " shell--auth",
-    "landing" => " shell--landing",
+    "status" => " shell--status",
     _ => string.Empty,
   };
 }
@@ -14,28 +16,55 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>@ViewData["Title"] &middot; Pulse</title>
+  @* Brand first: a browser tab truncates the end, and the tab is where a person finds this again. *@
+  <title>Pulse &middot; @ViewData["Title"]</title>
+  <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate icon" href="~/favicon.ico" sizes="32x32" />
+  <meta name="theme-color" content="#111113" />
+  <meta name="description" content="Pulse checks your pages and ports on a fixed schedule, confirms a failure before calling it an outage, and tells you which page is responsible." />
   <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-sans-600.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-mono-400.woff2" crossorigin />
   <link rel="stylesheet" href="~/css/pulse.css" asp-append-version="true" />
 </head>
 <body>
-  @if (!isAuth)
+  @if (isLanding)
   {
-    <header class="masthead">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="masthead masthead--sticky">
       <a class="wordmark" asp-area="" asp-controller="Home" asp-action="Index">Pulse</a>
-      <partial name="_Nav" />
+      <partial name="_MarketingNav" />
     </header>
+    <main id="main" class="marketing">
+      @RenderBody()
+    </main>
+    @await RenderSectionAsync("foot", required: false)
   }
-  <main class="shell stagger@(width)">
-    @if (isAuth)
+  else
+  {
+    @if (isStatus)
     {
-      <p class="auth-mark">
+      <header class="masthead masthead--slim">
         <a class="wordmark" asp-area="" asp-controller="Home" asp-action="Index">Pulse</a>
-      </p>
+        <p class="small dim">Public status page</p>
+      </header>
     }
-    @RenderBody()
-  </main>
+    else if (!isAuth)
+    {
+      <header class="masthead">
+        <a class="wordmark" asp-area="" asp-controller="Home" asp-action="Index">Pulse</a>
+        <partial name="_Nav" />
+      </header>
+    }
+    <main class="shell stagger@(width)">
+      @if (isAuth)
+      {
+        <p class="auth-mark">
+          <a class="wordmark" asp-area="" asp-controller="Home" asp-action="Index">Pulse</a>
+        </p>
+      }
+      @RenderBody()
+    </main>
+  }
 </body>
 </html>

@@ -40,8 +40,8 @@ public sealed class DashboardSmokeTests(PostgresFixture fixture) : IDisposable
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("Read-only demo", body, StringComparison.Ordinal);
         Assert.Contains(expected.Availability.Headline, body, StringComparison.Ordinal);
-        Assert.Contains(DemoData.Primary.Name, body, StringComparison.Ordinal);
-        Assert.Contains(DemoData.Secondary.Name, body, StringComparison.Ordinal);
+        Assert.Contains(DemoData.Website.Name, body, StringComparison.Ordinal);
+        Assert.Contains(DemoData.Platform.Name, body, StringComparison.Ordinal);
         Assert.Contains("Demo history before", body, StringComparison.Ordinal);
     }
 

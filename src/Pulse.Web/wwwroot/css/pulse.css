@@ -59,7 +59,7 @@
   --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
-  --fs-display: clamp(2.75rem, 5vw, 4rem);
+  --fs-display: clamp(2.25rem, 6vw, 4rem);
   --fs-h1: 2rem;
   --fs-h2: 1.375rem;
   --fs-h3: 1.0625rem;
@@ -356,10 +356,8 @@ code {
   padding-top: 4rem;
 }
 
-.shell--landing {
-  max-width: 64rem;
-  padding-top: 0;
-  padding-bottom: 0;
+.shell--status {
+  max-width: 60rem;
 }
 
 .sections {
@@ -479,59 +477,6 @@ code {
   50% {
     opacity: 0.25;
   }
-}
-
-.landing {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.75rem;
-  min-height: calc(100dvh - 4.25rem);
-  padding: 3.5rem 0;
-}
-
-.landing::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -30%;
-  left: -30%;
-  width: 85%;
-  aspect-ratio: 1 / 1;
-  background: radial-gradient(circle at center, rgba(0, 162, 199, 0.55), rgba(0, 162, 199, 0) 62%);
-  opacity: 0.14;
-  pointer-events: none;
-}
-
-.landing::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  right: -20%;
-  bottom: -8%;
-  width: 60%;
-  aspect-ratio: 1 / 1;
-  background: radial-gradient(circle at center, rgba(0, 162, 199, 0.45), rgba(0, 162, 199, 0) 60%);
-  opacity: 0.1;
-  pointer-events: none;
-}
-
-.landing-sub {
-  max-width: 46ch;
-  color: var(--muted);
-  font-size: var(--fs-h3);
-  font-weight: 400;
-  line-height: var(--lh-body);
-  letter-spacing: 0;
-}
-
-.landing-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 0;
 }
 
 .livepanel {
@@ -1409,18 +1354,8 @@ time {
     padding-top: 2rem;
   }
 
-  .shell--landing {
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-
   .sections {
     gap: 2.25rem;
-  }
-
-  .landing {
-    gap: 1.5rem;
-    padding: 2.5rem 0;
   }
 
   .panel {
@@ -1463,6 +1398,505 @@ time {
   }
 
   .stagger > * {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.skip {
+  position: absolute;
+  top: -100vh;
+  left: 1rem;
+  z-index: 20;
+  padding: 0.5rem 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  color: var(--text);
+  font-size: var(--fs-small);
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+.masthead--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  border-bottom-color: var(--line);
+  box-shadow: none;
+  backdrop-filter: blur(12px);
+}
+
+/* The hairline is earned once the page has moved; where scroll timelines are unsupported
+   it simply stays drawn. */
+@supports (animation-timeline: scroll()) {
+  .masthead--sticky {
+    animation: hairline steps(1, end) both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 3rem;
+  }
+}
+
+@keyframes hairline {
+  from {
+    border-bottom-color: transparent;
+  }
+
+  to {
+    border-bottom-color: var(--line);
+  }
+}
+
+.masthead--slim {
+  background: var(--surface);
+}
+
+.nav--marketing {
+  gap: 0.5rem 1.75rem;
+}
+
+.marketing {
+  display: block;
+}
+
+.band {
+  padding: 5.5rem 1.5rem;
+}
+
+.band--rule {
+  border-top: 1px solid var(--line);
+}
+
+.band--hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(100dvh - 4rem);
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+  overflow: hidden;
+}
+
+.band--hero::before,
+.band--cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -22%;
+  left: 50%;
+  width: min(64rem, 130%);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at center, var(--accent), rgba(0, 162, 199, 0) 62%);
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.band--cta {
+  position: relative;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.band--cta::before {
+  top: -60%;
+  opacity: 0.06;
+}
+
+.column {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.column > * + * {
+  margin-top: 1.5rem;
+}
+
+.column > .eyebrow + .section-title {
+  margin-top: 0.625rem;
+}
+
+.column--centred {
+  max-width: 64rem;
+  text-align: center;
+}
+
+.column--centred .lede,
+.column--centred .section-title,
+.column--centred .section-lede {
+  margin-inline: auto;
+}
+
+.column--centred .livepanel,
+.column--centred .timeline {
+  text-align: left;
+}
+
+.lede {
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: var(--fs-h3);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  letter-spacing: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.row--centred {
+  justify-content: center;
+}
+
+.eyebrow {
+  color: var(--accent-text);
+  font-family: var(--sans);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: var(--lh-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.section-title {
+  max-width: 26ch;
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.section-lede {
+  max-width: 64ch;
+  color: var(--muted);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-body);
+}
+
+.grid {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tile--feature,
+.tile--plan {
+  padding: 1.25rem;
+}
+
+.tile--feature p,
+.tile--plan p {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.example {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  color: var(--accent-text);
+  font-size: var(--fs-label);
+  overflow-wrap: anywhere;
+}
+
+.tile--plan {
+  gap: 0.25rem;
+  padding: 1.5rem;
+}
+
+.tile--plan.is-default {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.plan-figure {
+  color: var(--text);
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--ls-h1);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-unit {
+  margin-top: 0.125rem;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  box-shadow: var(--raise);
+  overflow: hidden;
+}
+
+.timeline > li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.timeline > li:first-child {
+  border-top: none;
+}
+
+.timeline-at {
+  color: var(--dim);
+  font-size: var(--fs-small);
+}
+
+.timeline-what {
+  color: var(--text);
+  font-size: var(--fs-small);
+}
+
+.timeline-why {
+  color: var(--tone-text);
+  font-size: var(--fs-small);
+  text-align: right;
+}
+
+.readout {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  box-shadow: var(--raise);
+}
+
+.readout-value {
+  color: var(--text);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: var(--ls-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.readout-note {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--line-strong);
+}
+
+.steps p {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.step-number {
+  color: var(--accent-text);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+}
+
+.ticks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.ticks > li {
+  position: relative;
+  padding-left: 1.375rem;
+}
+
+.ticks > li::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-lamp);
+  background: var(--up);
+}
+
+.faq {
+  max-width: 68ch;
+  margin: 0;
+}
+
+.faq dt {
+  margin-top: 1.25rem;
+  color: var(--text);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: var(--lh-h3);
+  letter-spacing: var(--ls-h3);
+}
+
+.faq dt:first-of-type {
+  margin-top: 0;
+}
+
+.faq dd {
+  margin: 0.375rem 0 0;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.faq dd:last-of-type {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.foot {
+  padding: 0 1.5rem;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.foot-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+  padding: 2.5rem 0;
+}
+
+.foot-mark {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  max-width: 38ch;
+}
+
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: var(--fs-small);
+}
+
+.foot-links a {
+  color: var(--muted);
+}
+
+.foot-links a:hover {
+  color: var(--text);
+}
+
+/* Scroll-linked reveal without script: where view timelines are unsupported the section is
+   simply already visible. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 60rem) {
+  .grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps,
+  .ticks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48rem) {
+  .band {
+    padding: 3.5rem 1rem;
+  }
+
+  .band--hero {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .foot {
+    padding: 0 1rem;
+  }
+
+  .grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timeline > li {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    padding: 0.75rem 1rem;
+  }
+
+  .timeline-why {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .readout {
+    padding: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
     animation: none;
     opacity: 1;
     transform: none;

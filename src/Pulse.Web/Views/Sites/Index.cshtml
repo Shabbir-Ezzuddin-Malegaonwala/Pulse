@@ -5,7 +5,10 @@
 
 <div class="page-head">
   <h1>Sites</h1>
-  <a class="btn btn--primary" asp-action="Create">Add a site</a>
+  <p class="actions">
+    <a class="btn btn--ghost" asp-controller="Status" asp-action="Mine">View public status page</a>
+    <a class="btn btn--primary" asp-action="Create">Add a site</a>
+  </p>
 </div>
 
 @if (Model.Count == 0)

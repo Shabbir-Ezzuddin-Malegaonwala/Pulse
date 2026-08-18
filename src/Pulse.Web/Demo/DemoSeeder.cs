@@ -27,55 +27,71 @@ public sealed class DemoSeeder(IServiceScopeFactory scopeFactory, IServer server
             context.Tenants.Add(DemoData.Tenant(now));
         }
 
-        foreach (var site in DemoData.Sites.Where(s => !context.Sites.Any(existing => existing.Id == s.Id)))
+        // The demo account is what the landing page shows, so it is reconciled to its definition on every
+        // start rather than only filled in once.
+        context.Sites.RemoveRange(await context.Sites
+            .Where(s => !DemoData.SiteIds.Contains(s.Id))
+            .ToListAsync(cancellationToken));
+
+        foreach (var definition in DemoData.Sites)
         {
-            context.Sites.Add(new Site { Id = site.Id, Name = site.Name, CreatedAt = now });
+            var site = await context.Sites.FirstOrDefaultAsync(s => s.Id == definition.Id, cancellationToken);
+
+            if (site is null)
+            {
+                context.Sites.Add(new Site { Id = definition.Id, Name = definition.Name, CreatedAt = now });
+            }
+            else
+            {
+                site.Name = definition.Name;
+            }
         }
 
         await context.SaveChangesAsync(cancellationToken);
+
+        context.Checks.RemoveRange(await context.Checks
+            .Where(c => !DemoData.CheckIds.Contains(c.Id))
+            .ToListAsync(cancellationToken));
 
         var port = LocalPort();
 
         for (var index = 0; index < DemoData.Checks.Count; index++)
         {
             var definition = DemoData.Checks[index];
+            var check = await context.Checks.FirstOrDefaultAsync(c => c.Id == definition.Id, cancellationToken);
 
-            if (await context.Checks.AnyAsync(c => c.Id == definition.Id, cancellationToken))
+            if (check is null)
             {
-                continue;
+                check = new Check { Id = definition.Id, Host = definition.Host ?? "localhost", CreatedAt = now.AddDays(-30) };
+
+                context.Checks.Add(check);
+                context.CheckSchedules.Add(new CheckSchedule
+                {
+                    CheckId = definition.Id,
+                    NextRunAt = now,
+                    LastRunAt = now.AddHours(-1),
+                    LastSuccessAt = now.AddHours(-1),
+                    LatestStatus = AddHistory(context, definition, index, now),
+                    ConsecutiveFailures = 0,
+                });
             }
 
-            context.Checks.Add(new Check
-            {
-                Id = definition.Id,
-                SiteId = definition.SiteId,
-                Kind = CheckKind.Http,
-                Scheme = CheckScheme.Http,
-                Host = "localhost",
-                Path = definition.Path,
-                Port = port,
-                IntervalSeconds = DemoData.IntervalSeconds,
-                TimeoutMs = DemoData.TimeoutMs,
-                RetryDelaySeconds = DemoData.RetryDelaySeconds,
-                FailureThreshold = DemoData.FailureThreshold,
-                DegradedMs = definition.DegradedMs,
-                ExpectContent = definition.ExpectContent,
-                IsEnabled = true,
-                IsPublic = true,
-                CreatedAt = now.AddDays(-30),
-            });
+            var isLocal = definition.Host is null;
 
-            var latest = AddHistory(context, definition, index, now);
-
-            context.CheckSchedules.Add(new CheckSchedule
-            {
-                CheckId = definition.Id,
-                NextRunAt = now,
-                LastRunAt = now.AddHours(-1),
-                LastSuccessAt = now.AddHours(-1),
-                LatestStatus = latest,
-                ConsecutiveFailures = 0,
-            });
+            check.SiteId = definition.SiteId;
+            check.Host = definition.Host ?? "localhost";
+            check.Kind = definition.Kind;
+            check.Scheme = definition.Kind == CheckKind.Http ? (isLocal ? CheckScheme.Http : CheckScheme.Https) : null;
+            check.Path = definition.Kind == CheckKind.Http ? definition.Path : null;
+            check.Port = definition.Kind == CheckKind.Tcp ? definition.Port : isLocal ? port : null;
+            check.IntervalSeconds = DemoData.IntervalSeconds;
+            check.TimeoutMs = DemoData.TimeoutMs;
+            check.RetryDelaySeconds = DemoData.RetryDelaySeconds;
+            check.FailureThreshold = DemoData.FailureThreshold;
+            check.DegradedMs = definition.DegradedMs;
+            check.ExpectContent = definition.ExpectContent;
+            check.IsEnabled = true;
+            check.IsPublic = true;
         }
 
         await context.SaveChangesAsync(cancellationToken);

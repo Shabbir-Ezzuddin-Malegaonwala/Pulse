@@ -1,0 +1,112 @@
+@model StatusPageViewModel
+@{
+  ViewData["Title"] = Model.OrganisationName + " status";
+  ViewData["Shell"] = "status";
+  var overall = StatusBadges.For(Model.Availability.Overall);
+}
+
+<section class="statusbar t-@overall.Tone" aria-label="Overall availability">
+  <p class="label">@Model.OrganisationName</p>
+  <p class="statusbar-answer">
+    <span class="lamp-dot" aria-hidden="true"></span>
+    <span class="display">@Model.Availability.Headline</span>
+  </p>
+  <p class="statusbar-counts">
+    <span>@Model.Availability.Healthy up</span>
+    <span class="sep" aria-hidden="true">&middot;</span>
+    <span>@Model.Availability.Degraded degraded</span>
+    <span class="sep" aria-hidden="true">&middot;</span>
+    <span>@Model.Availability.Down down</span>
+    <span class="sep" aria-hidden="true">&middot;</span>
+    <span>@Model.Availability.Paused paused</span>
+  </p>
+  <p class="statusbar-counts">
+    <time datetime="@Model.GeneratedAt.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)">Read at @Model.GeneratedAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)</time>
+  </p>
+</section>
+
+@if (Model.SeededBefore is DateTimeOffset seeded)
+{
+  <p class="notice">
+    History before @seeded.UtcDateTime.ToString("d MMMM yyyy", CultureInfo.InvariantCulture) is seeded demonstration
+    data. Live monitoring begins at application startup.
+  </p>
+}
+
+<section class="group" aria-labelledby="monitors-heading">
+  <h2 id="monitors-heading" class="label">Monitored publicly</h2>
+  @if (Model.Sites.Count == 0)
+  {
+    <p class="empty">Nothing has been published on this page yet.</p>
+  }
+  else
+  {
+    @foreach (var group in Model.Sites)
+    {
+      var badge = StatusBadges.For(group.Status);
+      <div class="panel stack t-@badge.Tone">
+        <div class="card-head">
+          <span class="card-name">@group.Name</span>
+          <span class="lamp">
+            <span class="lamp-dot" aria-hidden="true"></span>
+            <span class="lamp-word">@badge.Label</span>
+          </span>
+        </div>
+        <ul class="roster">
+          @foreach (var monitor in group.Monitors)
+          {
+            var state = StatusBadges.For(monitor.Status);
+            <li class="t-@state.Tone">
+              <span class="lamp">
+                <span class="lamp-dot" aria-hidden="true"></span>
+                <span class="lamp-word">@state.Label</span>
+              </span>
+              <span class="roster-name mono">@monitor.Target</span>
+              <span class="roster-meta">
+                @if (monitor.UptimePercentage is double percentage)
+                {
+                  <span>@percentage.ToString("0.##", CultureInfo.InvariantCulture)% over @Elapsed.Describe(monitor.Measured) of data</span>
+                }
+                else
+                {
+                  <span>nothing measured in the last @Model.WindowLabel</span>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+    <p class="prose">
+      Every figure is availability over the last @Model.WindowLabel, counting only the time
+      observations actually cover. A stretch nobody measured is unknown, so it is left out rather than
+      counted against the target.
+    </p>
+  }
+</section>
+
+<section class="group" aria-labelledby="resolved-heading">
+  <h2 id="resolved-heading" class="label">Resolved outages</h2>
+  @if (Model.Incidents.Count == 0)
+  {
+    <p class="empty">No outage has been confirmed and closed against these targets.</p>
+  }
+  else
+  {
+    <ul class="feed">
+      @foreach (var row in Model.Incidents)
+      {
+        <li class="t-up">
+          <span class="feed-mark"><span class="lamp-dot" aria-hidden="true"></span></span>
+          <span>
+            <span class="feed-what">Recovered after @Elapsed.Describe(row.Duration)</span>
+            <span class="feed-where">@row.SiteName &middot; @row.Target</span>
+          </span>
+          <time class="feed-when"
+                datetime="@row.ResolvedAt.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)"
+                title="@row.StartedAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)">@row.ResolvedAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)</time>
+        </li>
+      }
+    </ul>
+  }
+</section>

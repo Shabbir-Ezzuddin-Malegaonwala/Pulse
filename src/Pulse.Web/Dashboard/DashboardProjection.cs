@@ -95,6 +95,7 @@ public sealed class DashboardProjection(
             .ToList();
 
         return new DashboardViewModel(
+            tenantId,
             Rollup.Availability(cards),
             new MonitoringHealthViewModel(heartbeat.LastCycleAt, lastSuccess, completed, heartbeat.IsRunning),
             [.. cards.Where(c => c.Status is CheckStatus.Down or CheckStatus.Degraded or CheckStatus.Unknown)
