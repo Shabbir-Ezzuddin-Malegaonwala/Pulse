@@ -13,7 +13,7 @@
 
 <section class="band band--hero" aria-labelledby="hero-heading">
   <div class="column column--centred stagger">
-    <h1 id="hero-heading" class="display">Know before your customers do.</h1>
+    <h1 id="hero-heading" class="display">Know <span class="serif">before</span> your customers do.</h1>
     <p class="lede">
       Pulse checks your pages and ports on a fixed schedule, confirms a failure before it calls it an
       outage, and tells you which page is responsible.
@@ -31,7 +31,7 @@
       }
     </p>
 
-    <div class="livepanel t-@overall.Tone" aria-label="Live state of the demo account">
+    <div class="livepanel livepanel--hero pane t-@overall.Tone" aria-label="Live state of the demo account">
       <div class="livepanel-head">
         <p class="livepanel-answer">
           <span class="lamp-dot" aria-hidden="true"></span>
@@ -298,7 +298,7 @@
     <ul class="grid grid--3">
       @foreach (var plan in Model.Plans)
       {
-        <li class="tile tile--plan@(plan.IsDefault ? " is-default" : null)">
+        <li class="tile tile--plan pane@(plan.IsDefault ? " is-default" : null)">
           <h3>@plan.Name</h3>
           <p class="plan-figure mono">@plan.CheckLimit.ToString(CultureInfo.InvariantCulture)</p>
           <p class="plan-unit label">targets monitored</p>

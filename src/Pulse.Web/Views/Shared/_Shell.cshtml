@@ -25,6 +25,10 @@
   <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-sans-600.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/plex-mono-400.woff2" crossorigin />
+  @if (isLanding)
+  {
+    <link rel="preload" as="font" type="font/woff2" href="~/lib/fonts/instrument-serif-400-italic.woff2" crossorigin />
+  }
   <link rel="stylesheet" href="~/css/pulse.css" asp-append-version="true" />
 </head>
 <body>

@@ -30,6 +30,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Pulse Serif";
+  src: url("../lib/fonts/instrument-serif-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --bg: #111113;
   --surface: #18191b;
@@ -235,6 +243,14 @@ code {
   font-variant-numeric: tabular-nums;
 }
 
+.serif {
+  font-family: "Pulse Serif", Georgia, serif;
+  font-size: 1.06em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
 .dim {
   color: var(--dim);
 }
@@ -289,14 +305,14 @@ code {
   font-size: var(--fs-small);
 }
 
-.nav > a {
+.nav > a:not(.btn) {
   display: inline-block;
   padding: 2px 0;
   border-bottom: 2px solid transparent;
   color: var(--muted);
 }
 
-.nav > a:hover {
+.nav > a:not(.btn):hover {
   color: var(--text);
   border-bottom-color: var(--line-strong);
   text-decoration: none;
@@ -786,6 +802,7 @@ code {
   color: var(--dim);
   font-family: var(--mono);
   font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
@@ -947,7 +964,8 @@ td.num {
   letter-spacing: 0;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease,
+    transform 120ms ease;
 }
 
 .btn:hover {
@@ -1006,6 +1024,16 @@ td.num {
 .btn--lg {
   padding: 0.6875rem 1.25rem;
   font-size: var(--fs-body);
+}
+
+.btn--primary:hover,
+.btn--ghost:hover {
+  transform: scale(1.02);
+}
+
+.btn--primary:active,
+.btn--ghost:active {
+  transform: scale(0.98);
 }
 
 .actions {
@@ -1451,12 +1479,77 @@ time {
   }
 }
 
+/* A real bevelled edge is bright top and bottom and gone through the middle; a flat border is not. */
+.pane {
+  --pane-edge: 255, 255, 255;
+
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.012);
+  border: none;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.2px;
+  border-radius: inherit;
+  background: linear-gradient(180deg,
+      rgba(var(--pane-edge), 0.4) 0%,
+      rgba(var(--pane-edge), 0.12) 18%,
+      rgba(var(--pane-edge), 0) 42%,
+      rgba(var(--pane-edge), 0) 58%,
+      rgba(var(--pane-edge), 0.12) 82%,
+      rgba(var(--pane-edge), 0.4) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
 .masthead--slim {
   background: var(--surface);
 }
 
 .nav--marketing {
-  gap: 0.5rem 1.75rem;
+  gap: 0.5rem 0.75rem;
+}
+
+.navpills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 999px;
+}
+
+.navpills > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  color: var(--muted);
+  line-height: 1.25;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.navpills > a:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav--marketing > .btn {
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
 }
 
 .marketing {
@@ -1479,6 +1572,7 @@ time {
   padding-top: 4rem;
   padding-bottom: 4rem;
   overflow: hidden;
+  view-timeline-name: --hero;
 }
 
 .band--hero::before,
@@ -1494,6 +1588,110 @@ time {
   background: radial-gradient(circle at center, var(--accent), rgba(0, 162, 199, 0) 62%);
   opacity: 0.07;
   pointer-events: none;
+}
+
+.livepanel--hero {
+  position: relative;
+  padding-bottom: 2rem;
+}
+
+/* The page background comes back up over the panel so it does not end on a hard edge. */
+.livepanel--hero::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 8rem;
+  background: linear-gradient(to top, var(--bg) 0%, rgba(17, 17, 19, 0) 100%);
+  pointer-events: none;
+}
+
+.band--hero .stagger > * {
+  --hero-travel: 20px;
+  --hero-delay: 100ms;
+  --hero-duration: 600ms;
+
+  animation: hero-rise var(--hero-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay) both;
+}
+
+.band--hero .stagger > .lede {
+  --hero-delay: 200ms;
+}
+
+.band--hero .stagger > .row {
+  --hero-delay: 300ms;
+}
+
+.band--hero .stagger > .livepanel {
+  --hero-travel: 40px;
+  --hero-delay: 400ms;
+  --hero-duration: 800ms;
+}
+
+.band--hero .stagger > .small {
+  --hero-travel: 10px;
+  --hero-delay: 500ms;
+  --hero-duration: 500ms;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--hero-travel));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The band owns the timeline: its own overflow clip would stall a view() taken on a child. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .band--hero .stagger > * {
+      animation-name: hero-rise, hero-leave;
+      animation-duration: var(--hero-duration), auto;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1), linear;
+      animation-delay: var(--hero-delay), 0s;
+      animation-fill-mode: both, forwards;
+      animation-timeline: auto, --hero;
+      animation-range: normal, exit 0% exit 100%;
+    }
+
+    .band--hero .stagger > .livepanel {
+      animation-name: hero-rise, hero-leave-panel;
+    }
+  }
+}
+
+@keyframes hero-leave {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
+}
+
+@keyframes hero-leave-panel {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  55% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-90px);
+  }
 }
 
 .band--cta {
@@ -1618,7 +1816,7 @@ time {
 }
 
 .tile--plan.is-default {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  --pane-edge: 76, 204, 230;
 }
 
 .plan-figure {
@@ -1896,7 +2094,8 @@ time {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal,
+  .band--hero .stagger > * {
     animation: none;
     opacity: 1;
     transform: none;
