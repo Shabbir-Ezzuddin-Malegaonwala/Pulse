@@ -1,0 +1,86 @@
+@model PlatformOverviewViewModel
+@{
+  ViewData["Title"] = "Platform";
+}
+
+<div class="page-head">
+  <h1>Platform</h1>
+  <p class="actions">
+    <a class="btn" asp-action="Accounts">All accounts</a>
+    <a class="btn" asp-action="Activity">Activity</a>
+  </p>
+</div>
+
+<section class="panel stack" aria-label="Monitoring health">
+  <dl class="readouts">
+    <div>
+      <dt>Scheduler</dt>
+      <dd>@(Model.SchedulerRunning ? "Running" : "Not running")</dd>
+    </div>
+    <div>
+      <dt>Last cycle</dt>
+      <dd>@(Model.LastCycleAt is DateTimeOffset at ? Elapsed.Describe(DateTimeOffset.UtcNow - at) + " ago" : "never")</dd>
+    </div>
+    <div>
+      <dt>Checks overdue</dt>
+      <dd class="mono">@Model.ChecksOverdue</dd>
+    </div>
+    <div>
+      <dt>Results stored</dt>
+      <dd class="mono">@Model.Results.ToString("N0", CultureInfo.InvariantCulture)</dd>
+    </div>
+  </dl>
+
+  @if (Model.ChecksOverdue > 0)
+  {
+    @* The one number on this page that means somebody has to do something. A check more than a minute
+       past its slot is either a stalled scheduler or an account running more than we can serve. *@
+    <p class="notice">
+      @Model.ChecksOverdue check(s) are more than a minute past their slot. Either the scheduler has
+      stalled or the platform is running more than it can serve.
+    </p>
+  }
+</section>
+
+<ul class="tiles" aria-label="Accounts">
+  <li class="tile">
+    <span class="label">Accounts</span>
+    <span class="tile-value">@Model.Accounts</span>
+  </li>
+  <li class="tile">
+    <span class="label">Suspended</span>
+    <span class="tile-value">@Model.SuspendedAccounts</span>
+  </li>
+  <li class="tile">
+    <span class="label">Checks running</span>
+    <span class="tile-value">@Model.Checks</span>
+  </li>
+  <li class="tile">
+    <span class="label">Open incidents</span>
+    <span class="tile-value">@Model.OpenIncidents</span>
+  </li>
+</ul>
+
+<section class="group" aria-labelledby="busiest-heading">
+  <h2 id="busiest-heading" class="label">Busiest accounts</h2>
+  @if (Model.Busiest.Count == 0)
+  {
+    <p class="empty">No accounts yet. The first sign-up appears here.</p>
+  }
+  else
+  {
+    <partial name="_Accounts" model="Model.Busiest" />
+  }
+</section>
+
+<section class="group" aria-labelledby="activity-heading">
+  <h2 id="activity-heading" class="label">Recent administrator activity</h2>
+  @if (Model.RecentActions.Count == 0)
+  {
+    <p class="empty">Nothing yet. Every account opened and every change made is listed here.</p>
+  }
+  else
+  {
+    <partial name="_Activity" model="Model.RecentActions" />
+  }
+</section>

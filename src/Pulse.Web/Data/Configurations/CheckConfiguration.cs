@@ -10,10 +10,14 @@ public sealed class CheckConfiguration : IEntityTypeConfiguration<Check>
     {
         builder.ToTable("Check", t =>
         {
-            t.HasCheckConstraint("ck_check_timeout_lt_retry", "\"TimeoutMs\" < \"RetryDelaySeconds\" * 1000");
-            t.HasCheckConstraint("ck_check_retry_le_interval", "\"RetryDelaySeconds\" <= \"IntervalSeconds\"");
+            t.HasCheckConstraint(
+                "ck_check_timeout_bounds",
+                "\"TimeoutMs\" BETWEEN 1000 AND 60000 AND \"TimeoutMs\" <= \"IntervalSeconds\" * 1000");
             t.HasCheckConstraint("ck_check_interval_range", "\"IntervalSeconds\" BETWEEN 30 AND 3600");
-            t.HasCheckConstraint("ck_check_threshold_min", "\"FailureThreshold\" >= 1");
+            // Both ends. SPEC-04 C-04 and the form both say 1 to 100, but only the form enforced the
+            // upper one - and an unbounded threshold is a silent way to switch off alerting entirely,
+            // because an outage that needs a million failures is never confirmed.
+            t.HasCheckConstraint("ck_check_threshold_range", "\"FailureThreshold\" BETWEEN 1 AND 100");
             t.HasCheckConstraint(
                 "ck_check_kind_shape",
                 $"""

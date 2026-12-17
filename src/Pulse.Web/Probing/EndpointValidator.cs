@@ -26,7 +26,10 @@ public sealed class EndpointValidator(IDnsResolver resolver, bool allowLoopback 
         {
             var bytes = address.GetAddressBytes();
 
-            if (bytes.AsSpan(0, 12).IndexOfAnyExcept((byte)0) < 0)
+            // ::a.b.c.d, or the NAT64 prefix 64:ff9b::/96, which also carries an IPv4 address in its
+            // last four bytes. Nothing is an ordinary host inside 64:ff9b::/32, so reading one that
+            // way cannot mistake a legitimate address for an embedded one.
+            if (bytes.AsSpan(0, 12).IndexOfAnyExcept((byte)0) < 0 || IsNat64(bytes))
             {
                 candidate = new IPAddress(bytes.AsSpan(12));
             }
@@ -58,14 +61,23 @@ public sealed class EndpointValidator(IDnsResolver resolver, bool allowLoopback 
             (100, >= 64 and <= 127) => false,
             (169, 254) => false,
             (172, >= 16 and <= 31) => false,
-            (192, 0) => v4[2] != 2,
+            // Two separate /24s inside 192.0/16, and only these two. 192.0.0.0/24 is RFC 6890 IETF
+            // Protocol Assignments and carries live infrastructure - 192.0.0.1 is the DS-Lite border
+            // relay on many networks - so it was the dangerous one, and it was the one being allowed.
+            // 192.0.2.0/24 is documentation. The rest of 192.0/16 is ordinary public space.
+            (192, 0) => v4[2] is not (0 or 2),
             (192, 168) => false,
             (198, 51) => v4[2] != 100,
+            (198, 18 or 19) => false, // RFC 2544 benchmarking
             (203, 0) => v4[2] != 113,
             ( >= 224, _) => false, // multicast, reserved and the broadcast address
             _ => true,
         };
     }
+
+    // 64:ff9b::/96 (RFC 6052) and 64:ff9b:1::/48 (RFC 8215) both begin 0064:ff9b.
+    private static bool IsNat64(ReadOnlySpan<byte> bytes) =>
+        bytes[0] == 0x00 && bytes[1] == 0x64 && bytes[2] == 0xff && bytes[3] == 0x9b;
 
     public async Task<EndpointDecision> ValidateAsync(string host, CancellationToken cancellationToken)
     {

@@ -134,7 +134,6 @@ public sealed class TenantIsolationTests(PostgresFixture fixture)
             Path = "/",
             IntervalSeconds = 60,
             TimeoutMs = 5000,
-            RetryDelaySeconds = 10,
             FailureThreshold = 1,
             IsEnabled = true,
             CreatedAt = DateTimeOffset.UtcNow,
@@ -147,6 +146,7 @@ public sealed class TenantIsolationTests(PostgresFixture fixture)
             ScheduledFor = DateTimeOffset.UtcNow,
             CheckedAt = DateTimeOffset.UtcNow,
             Status = CheckStatus.Up,
+            IntervalSeconds = 60,
             ResponseMs = 12,
             StatusCode = 200,
         });

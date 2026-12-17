@@ -21,6 +21,8 @@ public sealed partial class EmailNotificationService(
 
         LogIncidentChange(logger, change.IncidentId, change.Kind);
 
+        // Stamping the incident runs from the scheduler, which belongs to no tenant. The row is
+        // addressed by its own id, so the filter would only prevent finding it.
         await context.Incidents
             .IgnoreQueryFilters()
             .Where(i => i.Id == change.IncidentId)
@@ -59,12 +61,15 @@ public sealed partial class EmailNotificationService(
                 i.Check.Port,
                 StatusCode = context.CheckResults
                     .Where(r => r.CheckId == i.CheckId && r.Status == CheckStatus.Down)
-                    .OrderByDescending(r => r.CheckedAt)
+                    .OrderByDescending(r => r.ScheduledFor)
                     .Select(r => r.StatusCode)
                     .FirstOrDefault(),
             })
             .FirstAsync(cancellationToken);
 
+        // Also from the scheduler, so the filter is off - and the tenant is therefore re-applied by
+        // hand, from the incident's own tenant. Losing this Where would mail every account on the
+        // system, so it is the single most important predicate in this file.
         var recipients = await context.Users
             .IgnoreQueryFilters()
             .Where(u => u.TenantId == alert.TenantId && u.Email != null)

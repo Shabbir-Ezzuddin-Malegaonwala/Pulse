@@ -46,7 +46,7 @@ public sealed class AlertMailTests(PostgresFixture fixture) : IDisposable
                 new FixedTimeProvider(_now),
                 NullLogger<FileEmailSender>.Instance);
 
-            await RunAsync(context, sender, checkId, _down, _down);
+            await RunAsync(context, sender, checkId, _up, _down, _down);
 
             var eml = await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(folder.FullName, "*.eml")));
 
@@ -68,7 +68,7 @@ public sealed class AlertMailTests(PostgresFixture fixture) : IDisposable
         var sender = new RecordingEmailSender();
 
         using var context = fixture.ContextFor(Guid.Empty);
-        await RunAsync(context, sender, checkId, _down, _down, _down);
+        await RunAsync(context, sender, checkId, _up, _down, _down, _down);
 
         var opened = Assert.Single(sender.Sent);
 
@@ -83,7 +83,7 @@ public sealed class AlertMailTests(PostgresFixture fixture) : IDisposable
         var sender = new RecordingEmailSender();
 
         using var context = fixture.ContextFor(Guid.Empty);
-        await RunAsync(context, sender, checkId, _down, _down, _up);
+        await RunAsync(context, sender, checkId, _up, _down, _down, _up);
 
         Assert.Equal(2, sender.Sent.Count);
 
@@ -91,7 +91,9 @@ public sealed class AlertMailTests(PostgresFixture fixture) : IDisposable
 
         Assert.StartsWith("[Pulse] RECOVERED: alerting.example example.test/", recovered.Subject, StringComparison.Ordinal);
         Assert.Contains("is responding again.", recovered.Body, StringComparison.Ordinal);
-        Assert.Contains("Total outage: 60 seconds", recovered.Body, StringComparison.Ordinal);
+        // Slots 60 and 120 failed; the address answered again at 180. Two minutes, read from the
+        // observations themselves rather than derived from the check's current interval.
+        Assert.Contains("Total outage: 2 minutes", recovered.Body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -100,7 +102,7 @@ public sealed class AlertMailTests(PostgresFixture fixture) : IDisposable
         var checkId = await SeedAsync();
 
         using var context = fixture.ContextFor(Guid.Empty);
-        await RunAsync(context, new RecordingEmailSender(fails: true), checkId, _down, _down);
+        await RunAsync(context, new RecordingEmailSender(fails: true), checkId, _up, _down, _down);
 
         using var reader = fixture.ContextFor(_tenant);
         var incident = Assert.Single(await reader.Incidents.Where(i => i.CheckId == checkId).ToListAsync());
@@ -124,6 +126,7 @@ public sealed class AlertMailTests(PostgresFixture fixture) : IDisposable
             new CheckStateMachine(),
             new ObservationRecorder(context),
             new IncidentService(context),
+            new NextRunCalculator(time),
             new EmailNotificationService(
                 context,
                 sender,
@@ -132,9 +135,13 @@ public sealed class AlertMailTests(PostgresFixture fixture) : IDisposable
                 NullLogger<EmailNotificationService>.Instance),
             time);
 
+        // The clock moves with the slots. An observation cannot be scheduled after the moment it was
+        // taken, and a fixture in which it can produced durations that no real run could.
         for (var attempt = 0; attempt < outcomes.Length; attempt++)
         {
-            await runner.RunAsync(checkId, _now.AddSeconds(attempt * 60), CancellationToken.None);
+            time.Now = _now.AddSeconds(attempt * 60);
+
+            await runner.RunAsync(checkId, time.Now, CancellationToken.None);
         }
     }
 
@@ -173,7 +180,6 @@ public sealed class AlertMailTests(PostgresFixture fixture) : IDisposable
             Path = "/",
             IntervalSeconds = 60,
             TimeoutMs = 5000,
-            RetryDelaySeconds = 10,
             FailureThreshold = 2,
             IsEnabled = true,
             CreatedAt = _now,

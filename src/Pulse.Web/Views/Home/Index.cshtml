@@ -1,4 +1,4 @@
-@using Microsoft.AspNetCore.Identity
+﻿@using Microsoft.AspNetCore.Identity
 @using Pulse.Web.Domain
 @inject SignInManager<AppUser> SignInManager
 @model LandingViewModel
@@ -67,7 +67,7 @@
                 {
                   <span class="livepanel-target">@cause.CheckName</span>
                   <span>@cause.Detail</span>
-                  <span>for @Elapsed.Describe(cause.Duration)</span>
+                  <span>@(cause.Duration is TimeSpan seen ? "for " + Elapsed.Describe(seen) : "ongoing")</span>
                 }
                 else
                 {
@@ -83,18 +83,60 @@
   </div>
 </section>
 
+<section class="band band--rule reveal" aria-labelledby="ask-heading">
+  <div class="column">
+    <p class="eyebrow">Before the feature list</p>
+    <h2 id="ask-heading" class="section-title">What should availability monitoring actually tell you?</h2>
+    <p class="section-lede">
+      Most tools answer one question: did the server respond? That is the easiest question to ask and the
+      least useful one to have answered. Four things are worth knowing, and only the first is about the
+      server.
+    </p>
+    <ul class="grid grid--3">
+      <li class="tile pane">
+        <h3>That the page is right, not merely present</h3>
+        <p>
+          A checkout that returns HTTP 200 and shows an empty basket is broken. Give us a word that only
+          appears when it works, and we look for it every time.
+        </p>
+      </li>
+      <li class="tile pane">
+        <h3>Which page is responsible</h3>
+        <p>
+          "Something is wrong" is not actionable. A site holds many addresses, and the board names the one
+          that failed rather than colouring the whole thing red.
+        </p>
+      </li>
+      <li class="tile pane">
+        <h3>Whether it is worth waking someone</h3>
+        <p>
+          One dropped packet is not an outage. A failure is confirmed before it is called one, and the
+          unconfirmed failure is still shown to you &mdash; labelled as unconfirmed.
+        </p>
+      </li>
+      <li class="tile pane">
+        <h3>A number you can defend</h3>
+        <p>
+          "99.9%" over what, measured how? Every figure here is printed with the amount of time actually
+          measured beside it, and suppressed when too little stands behind it.
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>
+
 <section id="product" class="band band--rule reveal" aria-labelledby="monitor-heading">
   <div class="column">
     <p class="eyebrow">What you can monitor</p>
     <h2 id="monitor-heading" class="section-title">Six things, and nothing you have to write code for.</h2>
     <p class="section-lede">
-      Every target below is a first-class probe today. Give it an address, an interval and a timeout, and
+      Every check below is a first-class probe today. Give it an address, an interval and a timeout, and
       Pulse starts recording results on the next tick.
     </p>
     <ul class="grid grid--3">
       <li class="tile tile--feature">
         <h3>Web pages</h3>
-        <p class="muted">An HTTP or HTTPS request on a fixed schedule, from every 30 seconds to once an hour.</p>
+        <p class="muted">An HTTP or HTTPS request on a fixed schedule, as often as your plan allows and up to once an hour.</p>
         <p class="mono example">https://acme-store.example/checkout</p>
       </li>
       <li class="tile tile--feature">
@@ -119,7 +161,7 @@
       </li>
       <li class="tile tile--feature">
         <h3>Response time</h3>
-        <p class="muted">Set the millisecond threshold above which a target is slow rather than healthy, and it reports as degraded on its own.</p>
+        <p class="muted">Set the millisecond threshold above which a check is slow rather than healthy, and it reports as degraded on its own.</p>
         <p class="mono example">degraded above 1000 ms</p>
       </li>
     </ul>
@@ -172,7 +214,7 @@
     <p class="section-lede">
       A site is not one page. Your homepage can be perfectly healthy while checkout returns 502, and a monitor
       that only tells you the domain is down has told you almost nothing. In Pulse a site holds as many
-      targets as you like, and when it turns red it names the child that turned it.
+      checks as you like, and when it turns red it names the child that turned it.
     </p>
     @if (responsible is SiteCardViewModel affected)
     {
@@ -192,7 +234,7 @@
             <p class="card-cause">
               <span class="cause-target">@cause.CheckName</span>
               <span class="cause-detail">@cause.Detail</span>
-              <span class="cause-duration">for @Elapsed.Describe(cause.Duration)</span>
+              <span class="cause-duration">@(cause.Duration is TimeSpan lasting ? "for " + Elapsed.Describe(lasting) : "ongoing")</span>
             </p>
           }
         </li>
@@ -202,7 +244,7 @@
     else
     {
       <p class="notice">
-        Every target in the demo account is answering at this moment, so there is no cause line to show you.
+        Every check in the demo account is answering at this moment, so there is no cause line to show you.
         The live demo is this same view, refreshed every ten seconds.
       </p>
     }
@@ -221,7 +263,7 @@
     @if (Model.UptimeExample is StatusCheckViewModel example && example.UptimePercentage is double percentage)
     {
       <p class="readout">
-        <span class="readout-value mono">@percentage.ToString("0.##", CultureInfo.InvariantCulture)%</span>
+        <span class="readout-value mono">@percentage.ToString("0.00", CultureInfo.InvariantCulture)%</span>
         <span class="readout-note mono">over @Elapsed.Describe(example.Measured) of data</span>
         <span class="readout-note">@example.Target</span>
       </p>
@@ -237,7 +279,7 @@
       </p>
     }
     <p class="prose">
-      Every percentage in the product carries that coverage with it, on the dashboard, on a target's history
+      Every percentage in the product carries that coverage with it, on the dashboard, on a check's history
       page and on your public status page. That is what makes it safe to paste into a report.
     </p>
   </div>
@@ -248,8 +290,8 @@
     <p class="eyebrow">Public status page</p>
     <h2 id="statuspage-heading" class="section-title">Tell everyone at once.</h2>
     <p class="section-lede">
-      Mark a target public and it appears on a read-only page anyone can open without an account: the current
-      state of every published target grouped by site, its 90-day availability with the coverage stated, and
+      Mark a check public and it appears on a read-only page anyone can open without an account: the current
+      state of every published check grouped by site, its 90-day availability with the coverage stated, and
       the outages that have already been resolved. Nothing on it can be edited, and nothing you have not
       published appears.
     </p>
@@ -271,7 +313,7 @@
       </li>
       <li>
         <span class="step-number mono">02</span>
-        <h3>Add a site and its targets</h3>
+        <h3>Add a site and its checks</h3>
         <p class="muted">Name the thing you care about, then add the addresses under it with the interval, timeout and confirmation threshold you want.</p>
       </li>
       <li>
@@ -286,48 +328,217 @@
   </div>
 </section>
 
+<section class="band band--rule reveal" aria-labelledby="works-heading">
+  <div class="column">
+    <p class="eyebrow">How it works</p>
+    <h2 id="works-heading" class="section-title">Four things it does, and what each one looks like.</h2>
+    <p class="section-lede">
+      The panels on the right are the product, not drawings of it. Where a figure appears it is measured
+      from the live demo account a moment ago.
+    </p>
+
+    <div class="altrows">
+      <div class="altrow">
+        <div class="altrow-words">
+          <h3>Start in about a minute</h3>
+          <ul class="ticks">
+            <li>Paste an address. We work out the rest of the form from it</li>
+            <li>Nothing to install &mdash; no agent, no script on your server</li>
+            <li>The first result arrives on the next tick, not tomorrow</li>
+          </ul>
+        </div>
+        <div class="altrow-panel" aria-hidden="true">
+          <div class="panel-head">
+            <span class="label">Add a check</span>
+            <span class="chip">Free plan</span>
+          </div>
+          <div class="altrow-line"><span class="label">Web address</span><span class="mono">https://example.org/</span></div>
+          <div class="altrow-line"><span class="label">Interval</span><span class="mono">every 5 minutes</span></div>
+          <div class="altrow-line"><span class="label">Confirm after</span><span class="mono">2 failures</span></div>
+          <div class="altrow-line"><span class="label">Expect content</span><span class="mono">Add to basket</span></div>
+        </div>
+      </div>
+
+      <div class="altrow altrow--flip">
+        <div class="altrow-words">
+          <h3>One board, and it names the page</h3>
+          <ul class="ticks">
+            <li>A site holds every address that belongs together</li>
+            <li>When it turns red, the child that turned it is named</li>
+            <li>Web pages and TCP ports sit on the same board</li>
+          </ul>
+        </div>
+        <div class="altrow-panel">
+          <div class="panel-head">
+            <span class="label">@Model.Demo.Availability.Headline</span>
+            <span class="small dim">live demo</span>
+          </div>
+          @foreach (var card in Model.Demo.AffectedSites.Concat(Model.Demo.HealthySites).Take(3))
+          {
+            var tone = StatusBadges.For(card.Status);
+            <div class="altrow-line t-@tone.Tone">
+              <span class="lamp">
+                <span class="lamp-dot" aria-hidden="true"></span>
+                <span>@card.Name</span>
+              </span>
+              <span class="small dim">@card.HealthyCount of @card.TotalCount answering</span>
+            </div>
+          }
+          @if (Model.Demo.AffectedSites.FirstOrDefault()?.Cause is CauseViewModel blamed)
+          {
+            <div class="altrow-line">
+              <span class="small dim">Responsible</span>
+              <span class="mono">@blamed.CheckName</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="altrow">
+        <div class="altrow-words">
+          <h3>Confirmed before anybody is woken</h3>
+          <ul class="ticks">
+            <li>One failure is recorded and shown, but raises nothing</li>
+            <li>An outage is called only once your threshold is reached</li>
+            <li>One email when it opens, one when it recovers &mdash; not one per failure</li>
+          </ul>
+        </div>
+        <div class="altrow-panel" aria-hidden="true">
+          <div class="panel-head">
+            <span class="label">Four results in a row</span>
+            <span class="small dim">threshold 2</span>
+          </div>
+          <div class="altrow-line t-ok"><span class="mono">200 &middot; 84 ms</span><span class="small dim">healthy</span></div>
+          <div class="altrow-line t-bad"><span class="mono">502</span><span class="small dim">Confirmation threshold not met</span></div>
+          <div class="altrow-line t-bad"><span class="mono">502</span><span class="small dim">outage confirmed &middot; one email sent</span></div>
+          <div class="altrow-line t-ok"><span class="mono">200 &middot; 91 ms</span><span class="small dim">recovered &middot; one email sent</span></div>
+        </div>
+      </div>
+
+      <div class="altrow altrow--flip">
+        <div class="altrow-words">
+          <h3>A number that survives being questioned</h3>
+          <ul class="ticks">
+            <li>Measured in duration, not in a count of green ticks</li>
+            <li>Time nobody measured leaves the sum instead of counting against you</li>
+            <li>Below a real threshold of coverage, no figure is printed at all</li>
+          </ul>
+        </div>
+        <div class="altrow-panel">
+          <div class="panel-head">
+            <span class="label">Availability</span>
+            <span class="small dim">@Model.UptimeWindowLabel</span>
+          </div>
+          @if (Model.UptimeExample is StatusCheckViewModel weakest)
+          {
+            <p class="altrow-figure mono">@weakest.UptimePercentage?.ToString("0.00", CultureInfo.InvariantCulture)%</p>
+            <p class="small dim">@weakest.Target</p>
+            <p class="small dim">over @Elapsed.Describe(weakest.Measured) of measured time</p>
+          }
+          else
+          {
+            <p class="altrow-figure mono">&mdash;</p>
+            <p class="small dim">The demo account has not measured enough yet to publish a figure.</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band--rule reveal" aria-labelledby="compare-heading">
+  <div class="column">
+    <p class="eyebrow">Plainly</p>
+    <h2 id="compare-heading" class="section-title">What changes when something is watching</h2>
+    <p class="section-lede">
+      The right-hand column is what Pulse does today. Where it does not do something, that row is not in
+      this table &mdash; it is on the
+      <a asp-controller="Marketing" asp-action="Features">features page</a>, under what is not built.
+    </p>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">The job</th>
+            <th scope="col">Without anything watching</th>
+            <th scope="col">With Pulse</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Finding a broken page that still returns HTTP 200</th>
+            <td>You find out when a customer tells you, which is after they gave up.</td>
+            <td>A word you nominate is checked on every interval; its absence is a failure like any other.</td>
+          </tr>
+          <tr>
+            <th scope="row">Knowing which of your pages is the problem</th>
+            <td>Open them one by one and guess.</td>
+            <td>Each address is its own check under one site; the board names the one that failed.</td>
+          </tr>
+          <tr>
+            <th scope="row">Not being woken up for nothing</th>
+            <td>Either no alerts at all, or so many that you stop reading them.</td>
+            <td>A failure must repeat before it counts. One email per outage, one on recovery.</td>
+          </tr>
+          <tr>
+            <th scope="row">Answering "what was our uptime last month?"</th>
+            <td>A guess, or a number from a tool that cannot say how much it measured.</td>
+            <td>Duration-based, with the measured coverage printed beside it and no figure at all when the coverage is too thin.</td>
+          </tr>
+          <tr>
+            <th scope="row">Telling customers during an outage</th>
+            <td>Reply to each of them, while also fixing it.</td>
+            <td>A public status page at its own address, showing only what you chose to publish.</td>
+          </tr>
+          <tr>
+            <th scope="row">Watching a database or mail port, not just a web page</th>
+            <td>A different tool, or nothing.</td>
+            <td>A TCP check on the same board, under the same site.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
 <section id="pricing" class="band band--rule reveal" aria-labelledby="pricing-heading">
   <div class="column">
     <p class="eyebrow">Pricing</p>
-    <h2 id="pricing-heading" class="section-title">Every plan has every feature.</h2>
+    <h2 id="pricing-heading" class="section-title">Two levers, and they are the ones that cost us money.</h2>
     <p class="section-lede">
-      There is no feature gating in Pulse. The tiers differ in exactly one thing: how many targets you may
-      monitor at once. Billing is not implemented yet, so every plan is currently free, and a new account
-      starts on Free.
+      How many addresses you watch, and how often. Checking a page every thirty seconds costs ten times
+      what checking it every five minutes does, so that is what the plans differ by rather than a feature
+      withheld to make you upgrade.
     </p>
-    <ul class="grid grid--3">
+
+    <div class="grid grid--3">
       @foreach (var plan in Model.Plans)
       {
-        <li class="tile tile--plan pane@(plan.IsDefault ? " is-default" : null)">
-          <h3>@plan.Name</h3>
-          <p class="plan-figure mono">@plan.CheckLimit.ToString(CultureInfo.InvariantCulture)</p>
-          <p class="plan-unit label">targets monitored</p>
-          @if (plan.IsDefault)
+        <article class="pane stack plan-card@(plan.Available ? " is-default" : null)">
+          <p class="eyebrow">@plan.Name</p>
+          <p class="display">@plan.Price</p>
+          <p class="prose">@plan.Audience</p>
+          <dl class="readouts">
+            <div><dt>Checks</dt><dd class="mono">@plan.CheckLimit</dd></div>
+            <div><dt>Fastest interval</dt><dd class="mono">@plan.MinimumIntervalLabel</dd></div>
+            <div><dt>History kept</dt><dd class="mono">@plan.HistoryRetained</dd></div>
+          </dl>
+          @if (plan.Available)
           {
             <p><span class="chip">Your plan on sign-up</span></p>
           }
-        </li>
+          else
+          {
+            <p class="small dim">Not yet purchasable &mdash; billing is not built.</p>
+          }
+        </article>
       }
-    </ul>
-    <div class="panel stack">
-      <h3 class="label">Included on all three</h3>
-      <ul class="ticks">
-        <li>HTTP and HTTPS page probing, and TCP port probing</li>
-        <li>Intervals from every 30 seconds, with a timeout of your choosing</li>
-        <li>Confirmation before a failure is called an outage</li>
-        <li>Content assertions: text that must appear, text that must not</li>
-        <li>A response-time threshold and a degraded state of its own</li>
-        <li>Certificate expiry recorded with every HTTPS result</li>
-        <li>Email on an outage opening and on recovery, to your whole organisation</li>
-        <li>Duration-based uptime with the coverage behind it stated</li>
-        <li>The full observation history for every target</li>
-        <li>Sites with child targets, and a named cause when one of them fails</li>
-        <li>A public status page for the targets you publish</li>
-        <li>Run a check now, without waiting for its next tick</li>
-        <li>Refusal to probe private and internal network addresses</li>
-        <li>Your organisation isolated from every other tenant</li>
-      </ul>
     </div>
+
+    <p class="actions">
+      <a class="btn" asp-controller="Marketing" asp-action="Pricing">See what each plan allows</a>
+    </p>
   </div>
 </section>
 
@@ -338,7 +549,8 @@
     <dl class="faq">
       <dt>How often does it check?</dt>
       <dd>
-        You choose, per target, from every 30 seconds up to once an hour. The schedule is a fixed grid rather
+        You choose, per check, within the range your plan allows - every five minutes on Free, down to every
+        thirty seconds on Enterprise. The schedule is a fixed grid rather
         than a drifting one, so a run that arrives late does not shift every run after it.
       </dd>
 
@@ -356,13 +568,13 @@
 
       <dt>Can it check a page&rsquo;s content?</dt>
       <dd>
-        Yes. Give a target a string that must appear in the response body, a string that must never appear, or
+        Yes. Give a check a string that must appear in the response body, a string that must never appear, or
         both. A page that answers 200 without the expected text is treated as down.
       </dd>
 
       <dt>Can it monitor a database port?</dt>
       <dd>
-        Yes, as a TCP target: a host and a port, with the connection itself as the test. Pulse refuses to probe
+        Yes, as a TCP check: a host and a port, with the connection itself as the test. Pulse refuses to probe
         private and internal addresses, so the host has to be reachable from the public internet.
       </dd>
 
@@ -395,29 +607,3 @@
     </p>
   </div>
 </section>
-
-@section foot {
-  <footer class="foot">
-    <div class="column foot-inner">
-      <div class="foot-mark">
-        <span class="wordmark">Pulse</span>
-        <p class="small dim">Availability monitoring that confirms a failure before it calls it an outage.</p>
-      </div>
-      <nav class="foot-links" aria-label="Footer">
-        <a asp-controller="Dashboard" asp-action="Demo">Live demo</a>
-        <a asp-controller="Status" asp-action="Index" asp-route-tenantId="@Model.Demo.TenantId">Status page</a>
-        @if (signedIn)
-        {
-          <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>
-          <a asp-controller="Sites" asp-action="Index">Sites</a>
-        }
-        else
-        {
-          <a asp-area="Identity" asp-page="/Account/Login">Sign in</a>
-          <a asp-area="Identity" asp-page="/Account/Register">Start free</a>
-        }
-        <a asp-controller="Home" asp-action="Privacy">Privacy</a>
-      </nav>
-    </div>
-  </footer>
-}

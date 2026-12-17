@@ -15,7 +15,6 @@ public sealed class Check : ITenantScoped
 
     public int IntervalSeconds { get; set; }
     public int TimeoutMs { get; set; }
-    public int RetryDelaySeconds { get; set; }
     public int FailureThreshold { get; set; }
     public int? DegradedMs { get; set; }
 

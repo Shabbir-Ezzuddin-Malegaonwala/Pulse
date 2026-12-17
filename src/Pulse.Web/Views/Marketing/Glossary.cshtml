@@ -1,0 +1,84 @@
+@{
+  ViewData["Title"] = "Glossary";
+  ViewData["Shell"] = "landing";
+}
+
+<section class="band band--page" aria-labelledby="glossary-heading">
+  <div class="column column--centred stagger">
+    <p class="eyebrow">Glossary</p>
+    <h1 id="glossary-heading" class="display">One word per idea, everywhere.</h1>
+    <p class="lede">
+      Monitoring products tend to use nine words for one object &mdash; monitor, sensor, target, probe,
+      check. Every one of them means the same thing, and every one of them makes you stop and
+      translate. These are the only words this product uses.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="terms-heading">
+  <div class="column">
+    <h2 id="terms-heading" class="section-title">The words</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Word</th>
+          <th scope="col">Means</th>
+          <th scope="col">We never say</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Site</strong></td>
+          <td>The thing you own &mdash; a shop, an application, a customer's system. It groups the addresses that belong together.</td>
+          <td>property, project</td>
+        </tr>
+        <tr>
+          <td><strong>Check</strong></td>
+          <td>One address watched on a schedule. A page, or a host and port.</td>
+          <td>target, monitor, probe, sensor</td>
+        </tr>
+        <tr>
+          <td><strong>Result</strong></td>
+          <td>One measurement, taken at one moment: what came back and how long it took.</td>
+          <td>observation, sample, reading</td>
+        </tr>
+        <tr>
+          <td><strong>Incident</strong></td>
+          <td>A confirmed outage. It opens when failures reach your threshold and closes when the address answers again.</td>
+          <td>alert, event, alarm</td>
+        </tr>
+        <tr>
+          <td><strong>Alert</strong></td>
+          <td>The message sent to you about an incident.</td>
+          <td>notification, page</td>
+        </tr>
+        <tr>
+          <td><strong>Interval</strong></td>
+          <td>How often a check runs. Also how long one result stands for when uptime is computed.</td>
+          <td>frequency, poll rate</td>
+        </tr>
+        <tr>
+          <td><strong>Threshold</strong></td>
+          <td>How many failures in a row before an outage is confirmed. Yours to set, per check.</td>
+          <td>retries, tolerance</td>
+        </tr>
+        <tr>
+          <td><strong>Coverage</strong></td>
+          <td>How much of a window was actually measured. Printed next to every percentage, because a number resting on four minutes of data is not a claim about ninety days.</td>
+          <td>&mdash;</td>
+        </tr>
+        <tr>
+          <td><strong>Degraded</strong></td>
+          <td>It answered, but slower than the threshold you set. Not down &mdash; a degraded response still reached your customer.</td>
+          <td>warning, yellow</td>
+        </tr>
+        <tr>
+          <td><strong>Never answered</strong></td>
+          <td>A check that has not once succeeded. Not the same as down, and it raises no incident.</td>
+          <td>&mdash;</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

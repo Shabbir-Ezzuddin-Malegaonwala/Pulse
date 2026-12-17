@@ -10,6 +10,14 @@ public static class CheckRules
     public const int MinIntervalSeconds = 30;
     public const int MaxIntervalSeconds = 3600;
 
+    // The timeout used to be bounded only as a side effect of a retry-delay field nothing read.
+    // Removing that field would have left the timeout unbounded, so it gains a bound of its own -
+    // and a better one: a timeout longer than the interval is incoherent, because the next run
+    // would begin before this one finished. Sixty seconds is already far beyond any page a
+    // customer would wait for.
+    public const int MinTimeoutMs = 1000;
+    public const int MaxTimeoutMs = 60000;
+
     public static IReadOnlyList<FieldError> Validate(CheckFormViewModel form)
     {
         var errors = new List<FieldError>();
@@ -30,22 +38,21 @@ public static class CheckRules
                 "Failure threshold must be at least one failure."));
         }
 
-        if (form.RetryDelaySeconds > form.IntervalSeconds)
-        {
-            errors.Add(new FieldError(
-                nameof(CheckFormViewModel.RetryDelaySeconds),
-                string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"Retry delay cannot exceed the interval of {form.IntervalSeconds} seconds.")));
-        }
-
-        if (form.TimeoutMs >= form.RetryDelaySeconds * 1000)
+        if (form.TimeoutMs is < MinTimeoutMs or > MaxTimeoutMs)
         {
             errors.Add(new FieldError(
                 nameof(CheckFormViewModel.TimeoutMs),
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"Timeout must be under the retry delay of {form.RetryDelaySeconds} seconds.")));
+                    $"Timeout must be between {MinTimeoutMs} and {MaxTimeoutMs} milliseconds.")));
+        }
+        else if (form.TimeoutMs > form.IntervalSeconds * 1000)
+        {
+            errors.Add(new FieldError(
+                nameof(CheckFormViewModel.TimeoutMs),
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"Timeout cannot exceed the interval of {form.IntervalSeconds} seconds.")));
         }
 
         if (form.Kind is CheckKind.Tcp)

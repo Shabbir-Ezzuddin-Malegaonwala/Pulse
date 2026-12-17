@@ -1,4 +1,4 @@
-@model CheckFormViewModel
+﻿@model CheckFormViewModel
 @{
   ViewData["Title"] = "Add a check";
   ViewData["Shell"] = "form";
@@ -7,6 +7,24 @@
 <section class="panel stack">
   <p class="label">@Model.SiteName</p>
   <h1>Add a check</h1>
+
+  @* Said before the form, not after the refusal. The limit used to appear only when somebody hit it,
+     and the refusal pointed at a plan that cannot be bought and a contact page with no address on it -
+     a wall with no door. *@
+  @if (Model.ChecksUsed >= Model.CheckLimit)
+  {
+    <p class="notice">
+      This account is using all @Model.CheckLimit of its checks on the @Model.PlanName plan. Remove one
+      first, or <a asp-controller="Marketing" asp-action="Contact">write to us</a> and we will raise the
+      limit by hand &mdash; there is no payment to make, because billing is not built.
+    </p>
+  }
+  else
+  {
+    <p class="small dim">
+      @(Model.CheckLimit - Model.ChecksUsed) of @Model.CheckLimit checks left on the @Model.PlanName plan.
+    </p>
+  }
   <form class="form" asp-action="Create" asp-route-siteId="@Model.SiteId" method="post">
     <partial name="_Fields" model="Model" />
     <p class="actions">

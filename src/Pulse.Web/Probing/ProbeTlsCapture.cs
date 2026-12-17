@@ -8,7 +8,8 @@ public sealed class ProbeTlsCapture
 {
     private readonly ConcurrentDictionary<string, DateTimeOffset> _expiries = new(StringComparer.OrdinalIgnoreCase);
 
-    // Connections are pooled, so the handshake does not run on every probe and the expiry has to be remembered.
+    // A validation callback cannot return a value to the caller, so the expiry is left here for the
+    // probe to collect. Connection reuse is disabled, so this is rewritten on every probe.
     public bool Validate(object sender, X509Certificate? certificate, X509Chain? chain, SslPolicyErrors errors)
     {
         if (sender is SslStream { TargetHostName.Length: > 0 } stream && certificate is X509Certificate2 presented)

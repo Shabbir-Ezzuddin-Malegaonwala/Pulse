@@ -1,4 +1,4 @@
-@model CheckDetailViewModel
+﻿@model CheckDetailViewModel
 @{
   ViewData["Title"] = Model.Target;
   var now = DateTimeOffset.UtcNow;
@@ -12,6 +12,13 @@
     <button type="submit" class="btn btn--primary">Run now</button>
   </form>
 </div>
+
+@if (ViewData["RunOutcome"] is string runNotice)
+{
+  @* A press that lands on an already-answered interval changes nothing on the page. Saying so is the
+     difference between "we already know" and "the button is broken". *@
+  <p class="notice" role="status">@runNotice</p>
+}
 
 <p class="crumbs">
   <a asp-controller="Sites" asp-action="Index">@Model.SiteName</a>
@@ -76,7 +83,7 @@
       <li>
         @if (window.Percentage is double percentage)
         {
-          <span class="figure-value">@percentage.ToString("0.##", CultureInfo.InvariantCulture)%</span>
+          <span class="figure-value">@percentage.ToString("0.00", CultureInfo.InvariantCulture)%</span>
           <span class="figure-label">@window.Label</span>
           <span class="figure-note">over @Elapsed.Describe(window.Measured) of data</span>
         }
@@ -84,7 +91,7 @@
         {
           <span class="figure-value">&mdash;</span>
           <span class="figure-label">@window.Label</span>
-          <span class="figure-note">nothing measured in this window yet</span>
+          <span class="figure-note">@CoverageNote.For(window.Measured, window.Label)</span>
         }
       </li>
     }

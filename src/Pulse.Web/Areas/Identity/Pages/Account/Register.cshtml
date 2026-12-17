@@ -26,7 +26,7 @@
       <label asp-for="Input.Password"></label>
       <input asp-for="Input.Password" autocomplete="new-password" />
       <span asp-validation-for="Input.Password" class="field-error"></span>
-      <span class="field-hint">At least six characters.</span>
+      <span class="field-hint">@PasswordRules.Hint</span>
     </div>
     <div class="field">
       <label asp-for="Input.ConfirmPassword"></label>

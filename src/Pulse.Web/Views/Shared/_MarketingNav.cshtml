@@ -5,11 +5,14 @@
   var signedIn = SignInManager.IsSignedIn(User);
 }
 
+@* Real pages rather than anchors on the landing page: a link that only works from one page is a
+   link that breaks the moment somebody arrives anywhere else. *@
 <nav class="nav nav--marketing" aria-label="Primary">
   <span class="navpills pane">
-    <a href="#product">Product</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#faq">FAQ</a>
+    <a asp-controller="Marketing" asp-action="HowItWorks">How it works</a>
+    <a asp-controller="Marketing" asp-action="Features">Features</a>
+    <a asp-controller="Marketing" asp-action="Pricing">Pricing</a>
+    <a asp-controller="Marketing" asp-action="Faq">Questions</a>
     @if (signedIn)
     {
       <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>

@@ -1,0 +1,43 @@
+@model IReadOnlyList<IncidentSummaryViewModel>
+
+<div class="tablewrap">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Check</th>
+        <th scope="col">What</th>
+        <th scope="col">Started</th>
+        <th scope="col">For</th>
+        <th scope="col">State</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var incident in Model)
+      {
+        <tr class="t-@(incident.IsOpen ? "bad" : "ok")">
+          <th scope="row">
+            <a asp-action="Detail" asp-route-id="@incident.Id">@incident.Target</a>
+            <span class="small dim">@incident.SiteName</span>
+          </th>
+          <td>@Wording.Outcome(CheckStatus.Down, null, null, incident.LastErrorKind)</td>
+          <td>@incident.StartedAt.UtcDateTime.ToString("d MMM HH:mm", CultureInfo.InvariantCulture)</td>
+          <td class="mono">@Elapsed.Describe(incident.Duration)</td>
+          <td>
+            @if (incident.NeedsAttention)
+            {
+              <span class="chip">unclaimed</span>
+            }
+            else if (incident.IsOpen)
+            {
+              <span class="small">@incident.AcknowledgedBy</span>
+            }
+            else
+            {
+              @(incident.ResolutionReason?.ToString() ?? "ended")
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

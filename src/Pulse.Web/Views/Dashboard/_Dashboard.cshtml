@@ -1,12 +1,15 @@
-@model DashboardViewModel
+﻿@model DashboardViewModel
+@inject Pulse.Web.Tenancy.ITenantContext Tenant
 @{
   var now = DateTimeOffset.UtcNow;
   var overall = StatusBadges.For(Model.Availability.Overall);
   var scheduler = Model.Monitoring.IsRunning ? "up" : "down";
-  var incidents = Model.RecentIncidents.Take(4).ToList();
-  var moreIncidents = Model.RecentIncidents.Skip(4).ToList();
-  var observations = Model.RecentObservations.Take(4).ToList();
-  var moreObservations = Model.RecentObservations.Skip(4).ToList();
+  @* Which rows lead is decided in the projection, which can tell a routine row from one that
+     explains a decision. Re-cutting the list here would silently overrule that. *@
+  var incidents = Model.RecentIncidents.Shown;
+  var moreIncidents = Model.RecentIncidents.Rest;
+  var observations = Model.RecentObservations.Shown;
+  var moreObservations = Model.RecentObservations.Rest;
 }
 
 <section class="statusbar t-@overall.Tone" aria-label="Overall availability">
@@ -62,8 +65,8 @@
     </span>
   </li>
   <li class="tile">
-    <span class="label">Checks since startup</span>
-    <span class="tile-value">@Model.Monitoring.ChecksCompletedSinceStartup</span>
+    <span class="label">Reporting since startup</span>
+    <span class="tile-value">@Model.Monitoring.ChecksReportingSinceStartup</span>
   </li>
 </ul>
 
@@ -97,7 +100,9 @@
           {
             <p class="card-cause">
               <span class="cause-target">
-                @if (User.Identity?.IsAuthenticated == true)
+                @* Being signed in is not the same as owning this check: on the demo board the data
+                   belongs to another tenant, so linking it would offer everyone a dead end. *@
+                @if (Tenant.TenantId == Model.TenantId)
                 {
                   <a asp-controller="Checks" asp-action="Detail" asp-route-id="@cause.CheckId">@cause.CheckName</a>
                 }
@@ -107,7 +112,15 @@
                 }
               </span>
               <span class="cause-detail">@cause.Detail</span>
-              <span class="cause-duration">for @Elapsed.Describe(cause.Duration)</span>
+              @if (cause.Duration is TimeSpan lasting)
+              {
+                <span class="cause-duration">for @Elapsed.Describe(lasting)</span>
+              }
+              else
+              {
+                @* The state began before this window did. The incident page knows; this one does not. *@
+                <span class="cause-duration">for longer than this board can see</span>
+              }
             </p>
           }
         </li>
@@ -148,7 +161,13 @@
     <h2 id="incidents-heading" class="label">Incidents</h2>
     @if (incidents.Count == 0)
     {
-      <p class="empty">No outage has been confirmed. Single failures that never repeated are listed under observations.</p>
+      @* Says what this list covers, because it covers seven days. "No outage has been confirmed" was
+         a statement about all of history, printed by a query that had only looked at a week of it. *@
+      <p class="empty">
+        No outage in the last seven days. Single failures that never repeated are listed under
+        observations, and older outages are on the
+        <a asp-controller="Incidents" asp-action="Index">incidents page</a>.
+      </p>
     }
     else
     {
@@ -158,7 +177,7 @@
           <li class="@(row.IsResolved ? "t-up" : "t-down")">
             <span class="feed-mark"><span class="lamp-dot" aria-hidden="true"></span></span>
             <span>
-              <span class="feed-what">@row.What</span>
+              <a class="feed-what" asp-controller="Incidents" asp-action="Detail" asp-route-id="@row.Id">@row.What</a>
               <span class="feed-where">@row.SiteName &middot; @row.CheckName</span>
             </span>
             <time class="feed-when"
@@ -170,14 +189,14 @@
       @if (moreIncidents.Count > 0)
       {
         <details class="more">
-          <summary>View all @Model.RecentIncidents.Count</summary>
+          <summary>View all @Model.RecentIncidents.Total</summary>
           <ul class="feed">
             @foreach (var row in moreIncidents)
             {
               <li class="@(row.IsResolved ? "t-up" : "t-down")">
                 <span class="feed-mark"><span class="lamp-dot" aria-hidden="true"></span></span>
                 <span>
-                  <span class="feed-what">@row.What</span>
+                  <a class="feed-what" asp-controller="Incidents" asp-action="Detail" asp-route-id="@row.Id">@row.What</a>
                   <span class="feed-where">@row.SiteName &middot; @row.CheckName</span>
                 </span>
                 <time class="feed-when"
@@ -217,7 +236,7 @@
       @if (moreObservations.Count > 0)
       {
         <details class="more">
-          <summary>View all @Model.RecentObservations.Count</summary>
+          <summary>View all @Model.RecentObservations.Total</summary>
           <ul class="feed feed--plain">
             @foreach (var row in moreObservations)
             {

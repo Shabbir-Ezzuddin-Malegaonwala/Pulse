@@ -1,0 +1,84 @@
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Options
+@using Pulse.Web.Demo
+@using Pulse.Web.Domain
+@using Pulse.Web.Marketing
+@inject SignInManager<AppUser> SignInManager
+@inject IOptions<ContactOptions> Contact
+@{
+  var signedIn = SignInManager.IsSignedIn(User);
+  var contact = Contact.Value;
+}
+
+@* Shared rather than declared per page. It began as a section on the landing page, which meant every
+   page added afterwards silently had no footer at all. *@
+<footer class="foot">
+  <div class="column foot-grid">
+    <div class="foot-mark">
+      <span class="wordmark">Pulse</span>
+      <p class="small dim">
+        Availability monitoring that confirms a failure before it calls it an outage, and prints the
+        coverage behind every number.
+      </p>
+    </div>
+
+    <nav class="foot-col" aria-labelledby="foot-product">
+      <p id="foot-product" class="label">Product</p>
+      <a asp-controller="Marketing" asp-action="HowItWorks">How it works</a>
+      <a asp-controller="Marketing" asp-action="Features">Features</a>
+      <a asp-controller="Marketing" asp-action="Pricing">Pricing</a>
+      <a asp-controller="Dashboard" asp-action="Demo">Live demo</a>
+      <a asp-controller="Status" asp-action="Index" asp-route-tenantId="@DemoData.TenantId">Example status page</a>
+    </nav>
+
+    <nav class="foot-col" aria-labelledby="foot-learn">
+      <p id="foot-learn" class="label">Learn</p>
+      <a asp-controller="Marketing" asp-action="Faq">Questions</a>
+      <a asp-controller="Marketing" asp-action="Security">Security</a>
+      <a asp-controller="Marketing" asp-action="Glossary">Glossary</a>
+      @if (signedIn)
+      {
+        <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+        <a asp-controller="Sites" asp-action="Index">Sites</a>
+      }
+      else
+      {
+        <a asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+        <a asp-area="Identity" asp-page="/Account/Register">Start free</a>
+      }
+    </nav>
+
+    <div class="foot-col">
+      <p class="label">Contact</p>
+      @if (contact.IsConfigured)
+      {
+        @if (!string.IsNullOrWhiteSpace(contact.Organisation))
+        {
+          <p class="small dim">@contact.Organisation</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(contact.Location))
+        {
+          <p class="small dim">@contact.Location</p>
+        }
+        <a href="mailto:@contact.Email">@contact.Email</a>
+      }
+      else
+      {
+        @* The reference carries a postal address, an email and a telephone number here. Inventing any
+           of them would be worse than the gap: somebody writes, hears nothing, and concludes the
+           product is abandoned. *@
+        <p class="small dim">No contact address is configured on this deployment.</p>
+      }
+      <a asp-controller="Marketing" asp-action="Contact">Contact page</a>
+      <a asp-controller="Marketing" asp-action="About">About</a>
+    </div>
+  </div>
+
+  <div class="column foot-legal">
+    <nav class="foot-links" aria-label="Legal">
+      <a asp-controller="Marketing" asp-action="Terms">Terms</a>
+      <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+      <a asp-controller="Marketing" asp-action="Cookies">Cookies</a>
+    </nav>
+  </div>
+</footer>

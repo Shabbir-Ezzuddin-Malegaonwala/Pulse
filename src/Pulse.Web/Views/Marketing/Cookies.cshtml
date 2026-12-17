@@ -1,0 +1,63 @@
+@{
+  ViewData["Title"] = "Cookies";
+  ViewData["Shell"] = "landing";
+}
+
+<section class="band band--page" aria-labelledby="cookies-heading">
+  <div class="column column--centred stagger">
+    <p class="eyebrow">Cookies</p>
+    <h1 id="cookies-heading" class="display">Two, and neither of them watches you.</h1>
+    <p class="lede">
+      There is no banner on this site because there is nothing to consent to. Everything stored in
+      your browser is required for the page you asked for to work.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="what-heading">
+  <div class="column">
+    <h2 id="what-heading" class="section-title">What is stored</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Cookie</th>
+          <th scope="col">What it does</th>
+          <th scope="col">How long</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">pulse.auth</td>
+          <td>Keeps you signed in. Without it, every page would ask for your password again. It cannot be read by script, and it is not sent when another site links to us.</td>
+          <td>Until you sign out. Up to 14 days if you asked to stay signed in; otherwise it ends when you close the browser.</td>
+        </tr>
+        <tr>
+          <td class="mono">.AspNetCore.Antiforgery</td>
+          <td>Proves that a form was submitted from our own page rather than from somebody else's, which is what stops another site making changes to your account while you are signed in.</td>
+          <td>Ends when you close the browser.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="not-heading">
+  <div class="column">
+    <p class="eyebrow">What is not here</p>
+    <h2 id="not-heading" class="section-title">No analytics, no advertising, no third parties</h2>
+    <p class="prose">
+      These pages load nothing from anybody else's server &mdash; no fonts from a font service, no
+      scripts from a tag manager, no pixels. The content security policy forbids it outright rather
+      than merely discouraging it, which is checked automatically when the product is built.
+    </p>
+    <p class="prose">
+      That is also why there is no cookie banner. A banner is what a site needs when it wants to place
+      something you would refuse if asked plainly.
+    </p>
+    <p class="prose">
+      What we store about you on our own side is on the
+      <a asp-controller="Home" asp-action="Privacy">privacy page</a>.
+    </p>
+  </div>
+</section>

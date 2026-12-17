@@ -1,4 +1,4 @@
-@{
+﻿@{
   var shell = ViewData["Shell"] as string;
   var isAuth = shell == "auth";
   var isLanding = shell == "landing";
@@ -42,7 +42,7 @@
     <main id="main" class="marketing">
       @RenderBody()
     </main>
-    @await RenderSectionAsync("foot", required: false)
+    <partial name="_MarketingFoot" />
   }
   else
   {
@@ -70,5 +70,8 @@
       @RenderBody()
     </main>
   }
+  @* Framework-supplied Identity pages declare this section. Leaving it unrendered is a hard error, so
+     pages we have not replaced would fail at runtime rather than merely look out of place. *@
+  @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

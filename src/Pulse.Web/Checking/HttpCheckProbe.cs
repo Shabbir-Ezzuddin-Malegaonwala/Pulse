@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using System.Security.Authentication;
+using System.Text;
 using Pulse.Web.Domain;
 using Pulse.Web.Probing;
 
@@ -10,6 +11,13 @@ public sealed class HttpCheckProbe(
     ProbeTlsCapture tlsCapture,
     TimeProvider timeProvider) : ICheckProbe
 {
+    // A content assertion is a substring test, and no honest one needs more than this. Reading the
+    // whole body instead let a target decide how much memory we spend: a response declaring two
+    // gigabytes becomes roughly four as a UTF-16 string, and the process that dies takes every
+    // tenant's monitoring down with it. The cost of the cap is that a marker sitting past 64 KB reads
+    // as missing, which is stated on the form rather than discovered.
+    private const int _readAtMost = 64 * 1024;
+
     public bool CanProbe(CheckKind kind) => kind == CheckKind.Http;
 
     public async Task<ProbeOutcome> ProbeAsync(Check check, CancellationToken cancellationToken)
@@ -33,7 +41,7 @@ public sealed class HttpCheckProbe(
 
             var body = check.ExpectContent is null && check.ForbidContent is null
                 ? string.Empty
-                : await response.Content.ReadAsStringAsync(attempt.Token);
+                : await ReadCappedAsync(response.Content, attempt.Token);
 
             var elapsedMs = (int)timeProvider.GetElapsedTime(started).TotalMilliseconds;
             var statusCode = (int)response.StatusCode;
@@ -75,6 +83,33 @@ public sealed class HttpCheckProbe(
             };
 
             return new ProbeOutcome(CheckStatus.Down, null, null, kind, detail, null);
+        }
+    }
+
+    private static async Task<string> ReadCappedAsync(HttpContent content, CancellationToken cancellationToken)
+    {
+        var stream = await content.ReadAsStreamAsync(cancellationToken);
+
+        await using (stream.ConfigureAwait(false))
+        {
+            var buffer = new byte[_readAtMost];
+            var filled = 0;
+
+            while (filled < buffer.Length)
+            {
+                var read = await stream.ReadAsync(buffer.AsMemory(filled), cancellationToken);
+
+                if (read == 0)
+                {
+                    break;
+                }
+
+                filled += read;
+            }
+
+            // The connection is dropped with the response still arriving when a body runs past the
+            // cap. That is the point: we stop reading rather than politely draining gigabytes.
+            return Encoding.UTF8.GetString(buffer, 0, filled);
         }
     }
 }

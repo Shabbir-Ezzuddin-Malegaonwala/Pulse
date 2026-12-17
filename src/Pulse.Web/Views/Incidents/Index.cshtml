@@ -1,0 +1,52 @@
+﻿@model IncidentBoardViewModel
+@{
+  ViewData["Title"] = "Incidents";
+}
+
+<div class="page-head">
+  <h1>Incidents</h1>
+  <p class="actions"><a class="btn" asp-controller="Dashboard" asp-action="Index">Dashboard</a></p>
+</div>
+
+@* Three groups, in the order somebody arriving from an alert cares about them: what nobody has picked
+   up, what is being worked on, and what is over. A single list sorted by time buries the first group
+   under the third within a week. *@
+
+<section class="group" aria-labelledby="attention-heading">
+  <h2 id="attention-heading" class="label">Nobody has picked these up</h2>
+  @if (Model.NeedingAttention.Count == 0)
+  {
+    <p class="empty">
+      Nothing is broken and unclaimed. When something breaks, it appears here first and stays until
+      somebody says they are on it.
+    </p>
+  }
+  else
+  {
+    <partial name="_Incidents" model="Model.NeedingAttention" />
+  }
+</section>
+
+@if (Model.BeingWorkedOn.Count > 0)
+{
+  <section class="group" aria-labelledby="working-heading">
+    <h2 id="working-heading" class="label">Somebody is on these</h2>
+    <partial name="_Incidents" model="Model.BeingWorkedOn" />
+  </section>
+}
+
+<section class="group" aria-labelledby="over-heading">
+  <h2 id="over-heading" class="label">Over</h2>
+  @if (Model.Resolved.Count == 0)
+  {
+    @* "because none has started" was printed above a table of open outages whenever nothing had
+       resolved yet - the page contradicting itself within one screen. *@
+    <p class="empty">
+      Nothing here yet. An outage appears once it has ended, with how long it lasted.
+    </p>
+  }
+  else
+  {
+    <partial name="_Incidents" model="Model.Resolved" />
+  }
+</section>

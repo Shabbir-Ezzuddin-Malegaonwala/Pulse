@@ -1,0 +1,135 @@
+@{
+  ViewData["Title"] = "Security";
+  ViewData["Shell"] = "landing";
+}
+
+<section class="band band--page" aria-labelledby="security-heading">
+  <div class="column column--centred stagger">
+    <p class="eyebrow">Security</p>
+    <h1 id="security-heading" class="display">You are handing us a list of your addresses. Here is what we do with it.</h1>
+    <p class="lede">
+      Every claim on this page is something the code does, not something we intend. Where a thing is
+      not built, it says so.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="tenancy-heading">
+  <div class="column">
+    <p class="eyebrow">Separation</p>
+    <h2 id="tenancy-heading" class="section-title">Your data cannot be read by another account</h2>
+    <p class="prose">
+      Every table that belongs to an account carries the account's identifier, and every query is
+      filtered by it automatically rather than by each query remembering to. The filter is applied by
+      the data layer to every type that declares itself account-owned, so a query written next year
+      inherits it without anyone deciding to add it.
+    </p>
+    <p class="prose">
+      When no account is established — a background job, a bug, an unauthenticated request that got
+      further than it should — the filter matches <em>nothing</em> rather than everything. The failure
+      mode is an empty page, never somebody else's data.
+    </p>
+    <p class="prose">
+      There are a small number of places that legitimately work across accounts: the scheduler, which
+      belongs to no account, and the public status page, which is looked up by the address in the URL.
+      Each one is written out explicitly with a comment saying why, and an automated check fails the
+      build if one appears without that explanation.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="ssrf-heading">
+  <div class="column">
+    <p class="eyebrow">The interesting attack</p>
+    <h2 id="ssrf-heading" class="section-title">We will not fetch an address on the attacker's behalf</h2>
+    <p class="prose">
+      A monitoring product is a machine that fetches any address a stranger types in. That is the
+      whole feature, and it is also the whole problem: left alone, it will happily fetch a cloud
+      provider's metadata service, a database on a private network, or something inside our own host,
+      and report the answer back on a page.
+    </p>
+    <p class="prose">Four rules, all enforced on every single probe:</p>
+    <ul class="steps">
+      <li>
+        <h3>Resolve once, check, then connect to those exact addresses</h3>
+        <p>
+          We never resolve a name twice. Resolving again between the check and the connection is
+          precisely the gap an attacker uses to point a passing name at a private address.
+        </p>
+      </li>
+      <li>
+        <h3>Every address must pass, not just one</h3>
+        <p>A name that resolves to one public and one private address is refused entirely.</p>
+      </li>
+      <li>
+        <h3>Redirects are not followed</h3>
+        <p>A 3xx is reported as its status code. Following it would reach an address nobody checked.</p>
+      </li>
+      <li>
+        <h3>The check runs on every execution, not once at set-up</h3>
+        <p>
+          Connection reuse is switched off for probes, because a reused connection skips the resolve
+          entirely. That costs us a handshake per probe, and it is worth it.
+        </p>
+      </li>
+    </ul>
+    <p class="prose">
+      Blocked: loopback, private ranges, carrier-grade NAT, link-local — which is where cloud
+      metadata lives — multicast, and the IPv6 equivalents of all of them, including addresses that
+      carry an IPv4 address inside an IPv6 one.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="account-heading">
+  <div class="column">
+    <p class="eyebrow">Accounts</p>
+    <h2 id="account-heading" class="section-title">Sign-in, and what it costs to guess</h2>
+    <p class="prose">
+      Passwords are stored hashed, never in a form we can read. The rule is a minimum of ten
+      characters and nothing else — no forced digit, no forced symbol. Complexity rules push people
+      towards short passwords with a number on the end; length is what actually helps.
+    </p>
+    <p class="prose">
+      Sign-in attempts are limited to five in fifteen minutes from one address, and an account locks
+      for five minutes after five failures. The lock is deliberately short: anyone who knows your
+      email address could otherwise keep you out of your own account on purpose.
+    </p>
+    <p class="prose">
+      A password reset link is built from our configured address, never from the address in the
+      incoming request. That sounds like a detail; it is the difference between a reset email and an
+      account takeover.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="browser-heading">
+  <div class="column">
+    <p class="eyebrow">In the browser</p>
+    <h2 id="browser-heading" class="section-title">The page itself</h2>
+    <p class="prose">
+      A content security policy that forbids inline script outright — not relaxed, not with an
+      exception. That is only possible because the product ships no inline script and loads nothing
+      from anybody else's server, and a build check fails if an inline script ever appears. The page
+      cannot be framed, the browser is told not to guess content types, and referrer information is
+      trimmed when you follow a link away.
+    </p>
+    <p class="prose">
+      Authorisation is refused by default: a page that does not explicitly declare itself public
+      requires a sign-in. The mistake we are guarding against is a page added later that nobody
+      remembered to protect.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="notbuilt-heading">
+  <div class="column">
+    <p class="eyebrow">Not built</p>
+    <h2 id="notbuilt-heading" class="section-title">What we do not claim</h2>
+    <p class="prose">
+      No two-factor authentication yet. No audit log of who changed what. No single sign-on. No
+      formal certification of any kind — we have not been audited by anybody, and saying otherwise
+      on a page like this would be the worst possible place to start lying.
+    </p>
+  </div>
+</section>

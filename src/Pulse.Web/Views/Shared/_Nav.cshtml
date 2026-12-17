@@ -1,4 +1,5 @@
-@using Microsoft.AspNetCore.Identity
+﻿@using Microsoft.AspNetCore.Identity
+@using Pulse.Web.Administration
 @using Pulse.Web.Domain
 @inject SignInManager<AppUser> SignInManager
 @{
@@ -10,7 +11,15 @@
   {
     <a class="@(controller == "Dashboard" ? "is-current" : null)" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
     <a class="@(controller is "Sites" or "Checks" ? "is-current" : null)" asp-controller="Sites" asp-action="Index">Sites</a>
-    <a asp-controller="Dashboard" asp-action="Index" asp-fragment="incidents-heading">Incidents</a>
+    <a class="@(controller == "Incidents" ? "is-current" : null)" asp-controller="Incidents" asp-action="Index">Incidents</a>
+
+    @* Shown only to the platform administrator. A customer who never sees the link is not protected
+       by that - the policy on the controller is - but a link nobody but an administrator can use has
+       no business appearing in a customer's navigation. *@
+    @if (User.IsInRole(PlatformAdmin.Role))
+    {
+      <a class="@(controller == "Admin" ? "is-current" : null)" asp-controller="Admin" asp-action="Index">Platform</a>
+    }
   }
   <partial name="_LoginPartial" />
 </nav>

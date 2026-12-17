@@ -1,0 +1,103 @@
+@{
+  ViewData["Title"] = "How it works";
+  ViewData["Shell"] = "landing";
+}
+
+<section class="band band--page" aria-labelledby="how-heading">
+  <div class="column column--centred stagger">
+    <p class="eyebrow">How it works</p>
+    <h1 id="how-heading" class="display">Four steps, and one of them is the reason to trust the rest.</h1>
+    <p class="lede">
+      Everything Pulse does happens in the same order, every time, for every address you give it.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="schedule-heading">
+  <div class="column">
+    <p class="eyebrow">Step one</p>
+    <h2 id="schedule-heading" class="section-title">Schedule</h2>
+    <p class="prose">
+      Every check sits on a fixed grid. A check set to five minutes is looked at on the five-minute
+      mark, and if one run is late the next one does not slide with it — the grid stays where it was.
+      That matters more than it sounds: it is what lets us say "we measured 90 days" and mean it,
+      because each observation stands for a known length of time rather than for however long it
+      happened to be between two probes.
+    </p>
+    <p class="prose">
+      Checks created in the same minute are deliberately spread across the interval, so that adding
+      ten addresses at once does not turn into ten simultaneous requests at your server every five
+      minutes for ever.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="probe-heading">
+  <div class="column">
+    <p class="eyebrow">Step two</p>
+    <h2 id="probe-heading" class="section-title">Probe</h2>
+    <p class="prose">
+      We resolve the name, check the addresses it resolved to, open a connection, complete the TLS
+      handshake if it is an HTTPS address, and ask for the page the way a browser would. Each stage
+      can fail differently, and we record which one did — a name that does not resolve is a different
+      problem from a certificate that has expired, and telling you "down" for both would waste your
+      time.
+    </p>
+    <p class="prose">
+      We do not follow redirects. A 301 is reported as a 301, because following it would take us to
+      an address you never asked us to watch.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="confirm-heading">
+  <div class="column">
+    <p class="eyebrow">Step three — the important one</p>
+    <h2 id="confirm-heading" class="section-title">Confirm</h2>
+    <p class="prose">
+      <strong>One failed check is not an outage.</strong> Networks drop packets. A server garbage
+      collects. A load balancer moves a connection. If we alerted on the first failure, you would
+      learn to ignore us within a week, and then we would be worth nothing on the day it mattered.
+    </p>
+    <p class="prose">
+      So a check has a confirmation threshold, and it is yours to set. At the default of two, a
+      failure has to happen twice in a row before we call it an outage. The first failure is still
+      recorded and still shown to you — it is on your board, labelled
+      <em>Confirmation threshold not met</em> — it simply does not wake anybody up.
+    </p>
+    <p class="prose">
+      There is one more rule that surprises people, and it is the honest one: <strong>an address that
+      has never once answered is not "down"</strong>. An outage is a departure from a working state.
+      If we have never seen it work, we do not know that anything broke — perhaps the address is
+      wrong. We say <em>Never answered</em>, and we do not raise an incident.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="alert-heading">
+  <div class="column">
+    <p class="eyebrow">Step four</p>
+    <h2 id="alert-heading" class="section-title">Alert</h2>
+    <p class="prose">
+      When an outage is confirmed you get one email, naming which address failed and how it failed.
+      One per outage, not one per failed check: a site down for an hour at one-minute intervals is one
+      message, not sixty. When it recovers, you get one more, with how long it lasted.
+    </p>
+    <p class="prose">
+      Alerts go to the people on the account. SMS and phone calls are not built, and webhooks are not
+      built yet either — the <a asp-controller="Marketing" asp-action="Features">features page</a>
+      says plainly which is which.
+    </p>
+  </div>
+</section>
+
+<section class="band band--cta" aria-labelledby="cta-heading">
+  <div class="column column--centred">
+    <h2 id="cta-heading" class="section-title">Watch it happen on real addresses.</h2>
+    <p class="prose">The demo account is live. Its numbers are measured, not drawn.</p>
+    <p class="row row--centred">
+      <a class="btn btn--primary btn--lg" asp-controller="Dashboard" asp-action="Demo">View the live demo</a>
+      <a class="btn btn--ghost btn--lg" asp-area="Identity" asp-page="/Account/Register">Start free</a>
+    </p>
+  </div>
+</section>

@@ -22,7 +22,7 @@ internal sealed partial class PulseBrowser(HttpClient client) : IDisposable
         string? actionContains = null)
     {
         var html = await GetAsync(formPath);
-        var action = ActionOf(html, fields.Keys, actionContains);
+        var action = ActionOf(html, fields.Keys, actionContains, formPath);
 
         fields["__RequestVerificationToken"] = Token(html);
 
@@ -40,6 +40,53 @@ internal sealed partial class PulseBrowser(HttpClient client) : IDisposable
             ["Input.ConfirmPassword"] = _password,
         });
 
+    // A real cross-tenant attempt carries a valid session and a valid token, both lifted from a page
+    // this account is genuinely allowed to see, and points them at somebody else's resource.
+    public async Task<HttpResponseMessage> PostWithTokenBorrowedFromAsync(
+        string tokenPath,
+        string targetPath,
+        Dictionary<string, string> fields)
+    {
+        fields["__RequestVerificationToken"] = Token(await GetAsync(tokenPath));
+
+        using var body = new FormUrlEncodedContent(fields);
+
+        return await client.PostAsync(new Uri(targetPath, UriKind.Relative), body);
+    }
+
+    public Task<HttpResponseMessage> SignInAsync(string email, string password) =>
+        SubmitAsync("/Identity/Account/Login", new Dictionary<string, string>
+        {
+            ["Input.Email"] = email,
+            ["Input.Password"] = password,
+            ["Input.RememberMe"] = "false",
+        });
+
+    public Task<HttpResponseMessage> RequestPasswordResetAsync(string email) =>
+        SubmitAsync("/Identity/Account/ForgotPassword", new Dictionary<string, string>
+        {
+            ["Input.Email"] = email,
+        });
+
+    public Task<HttpResponseMessage> ResetPasswordAsync(string resetPath, string email, string password) =>
+        SubmitAsync(resetPath, new Dictionary<string, string>
+        {
+            ["Input.Email"] = email,
+            ["Input.Password"] = password,
+            ["Input.ConfirmPassword"] = password,
+            ["Input.Code"] = CodeIn(resetPath),
+        });
+
+    // The token rides in the query string of the link from the email, which is where the page reads it.
+    private static string CodeIn(string path)
+    {
+        var match = ResetCode().Match(path);
+
+        Assert.True(match.Success, $"The reset link {path} carries no code.");
+
+        return Uri.UnescapeDataString(match.Groups[1].Value);
+    }
+
     public Task<HttpResponseMessage> AddSiteAsync(string name) =>
         SubmitAsync("/sites/create", new Dictionary<string, string> { ["Name"] = name });
 
@@ -53,7 +100,6 @@ internal sealed partial class PulseBrowser(HttpClient client) : IDisposable
             ["Url"] = url,
             ["IntervalSeconds"] = intervalSeconds.ToString(CultureInfo.InvariantCulture),
             ["TimeoutMs"] = "5000",
-            ["RetryDelaySeconds"] = "30",
             ["FailureThreshold"] = "2",
         });
     }
@@ -71,14 +117,18 @@ internal sealed partial class PulseBrowser(HttpClient client) : IDisposable
 
     // The page carries a logout form in the navigation, so the right form is the one that actually
     // contains a field this submission is filling in.
-    private static string ActionOf(string html, IEnumerable<string> fieldNames, string? actionContains)
+    private static string ActionOf(string html, IEnumerable<string> fieldNames, string? actionContains, string formPath)
     {
         // A button-only form carries no field to recognise it by, so those name the action instead.
         var probe = actionContains is null ? $"name=\"{fieldNames.First()}\"" : null;
 
         foreach (Match form in FormElement().Matches(html))
         {
-            var action = form.Groups[1].Value;
+            // A form with no action posts to the page it was served from, which is what a browser does
+            // and what most of these pages rely on. Requiring the attribute would only test the subset
+            // that happens to spell it out.
+            var declared = ActionAttribute().Match(form.Groups[1].Value);
+            var action = declared.Success ? declared.Groups[1].Value : formPath;
             var matches = probe is null
                 ? action.Contains(actionContains!, StringComparison.Ordinal)
                 : form.Value.Contains(probe, StringComparison.Ordinal);
@@ -94,9 +144,15 @@ internal sealed partial class PulseBrowser(HttpClient client) : IDisposable
         return string.Empty;
     }
 
+    [GeneratedRegex(@"[?&]code=([^&\s]+)")]
+    private static partial Regex ResetCode();
+
     [GeneratedRegex(@"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""")]
     private static partial Regex AntiforgeryField();
 
-    [GeneratedRegex(@"<form[^>]*action=""([^""]+)""[^>]*>(.*?)</form>", RegexOptions.Singleline)]
+    [GeneratedRegex(@"<form([^>]*)>(.*?)</form>", RegexOptions.Singleline)]
     private static partial Regex FormElement();
+
+    [GeneratedRegex(@"action=""([^""]*)""")]
+    private static partial Regex ActionAttribute();
 }

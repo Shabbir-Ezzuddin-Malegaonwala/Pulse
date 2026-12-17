@@ -1,0 +1,184 @@
+@model AccountDetailViewModel
+@{
+  ViewData["Title"] = Model.Account.Name;
+  var account = Model.Account;
+}
+
+<div class="page-head">
+  <h1>@account.Name</h1>
+  <p class="actions"><a class="btn" asp-action="Accounts">All accounts</a></p>
+</div>
+
+<section class="panel stack" aria-label="Account">
+  <dl class="readouts">
+    <div><dt>Plan</dt><dd>@account.Plan</dd></div>
+    <div><dt>Checks</dt><dd class="mono">@account.Checks of @account.CheckLimit</dd></div>
+    <div><dt>Open incidents</dt><dd class="mono">@account.OpenIncidents</dd></div>
+    <div><dt>State</dt><dd>@(account.IsActive ? "Active" : "Suspended")</dd></div>
+    <div><dt>Joined</dt><dd>@account.CreatedAt.UtcDateTime.ToString("d MMM yyyy", CultureInfo.InvariantCulture)</dd></div>
+    <div>
+      <dt>Last result</dt>
+      <dd>@(account.LastResultAt is DateTimeOffset last ? Elapsed.Describe(DateTimeOffset.UtcNow - last) + " ago" : "never")</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="panel stack" aria-labelledby="change-heading">
+  <h2 id="change-heading" class="label">Change what this account may do</h2>
+
+  @* The reason is required by the form rather than by the database, because the person who reads this
+     record later is usually the same person who wrote it, six months on, wondering why. *@
+  <form asp-action="Plan" asp-route-tenantId="@account.TenantId" method="post" class="stack">
+    <div class="field">
+      <label for="plan">Plan</label>
+      <select id="plan" name="plan">
+        @foreach (var tier in Enum.GetValues<PlanTier>())
+        {
+          <option value="@tier" selected="@(tier == account.Plan)">@tier</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="planReason">Why</label>
+      <input id="planReason" name="reason" required placeholder="asked for more checks by email" />
+    </div>
+    <p class="actions"><button type="submit" class="btn btn--primary">Change the plan</button></p>
+  </form>
+
+  <form asp-action="Active" asp-route-tenantId="@account.TenantId" method="post" class="stack">
+    <input type="hidden" name="isActive" value="@(!account.IsActive)" />
+    <div class="field">
+      <label for="activeReason">Why</label>
+      <input id="activeReason" name="reason" required placeholder="reason for the change" />
+    </div>
+    <p class="actions">
+      <button type="submit" class="btn">@(account.IsActive ? "Suspend this account" : "Restore this account")</button>
+    </p>
+  </form>
+</section>
+
+<section class="group" aria-labelledby="people-heading">
+  <h2 id="people-heading" class="label">Who can sign in</h2>
+  @if (Model.Users.Count == 0)
+  {
+    <p class="empty">Nobody. The account exists with no user, which should not happen.</p>
+  }
+  else
+  {
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Email</th><th scope="col">Confirmed</th><th scope="col">Locked out</th></tr>
+        </thead>
+        <tbody>
+          @foreach (var user in Model.Users)
+          {
+            <tr>
+              <th scope="row" class="mono">@user.Email</th>
+              <td>@(user.EmailConfirmed ? "yes" : "no")</td>
+              <td>
+                @if (user.LockoutEnd is DateTimeOffset until && until > DateTimeOffset.UtcNow)
+                {
+                  @("until " + until.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture))
+                }
+                else
+                {
+                  <span class="dim">no</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<section class="group" aria-labelledby="checks-heading">
+  <h2 id="checks-heading" class="label">What it is watching</h2>
+  @if (Model.Sites.Count == 0)
+  {
+    <p class="empty">Nothing yet. The account has signed up but added no checks.</p>
+  }
+  else
+  {
+    @foreach (var site in Model.Sites)
+    {
+      <section class="panel stack" aria-label="@site.Name">
+        <h3>@site.Name</h3>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">State</th>
+                <th scope="col">Latest</th>
+                <th scope="col">Every</th>
+                <th scope="col">Last run</th>
+                <th scope="col">Public</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var check in site.Checks)
+              {
+                var badge = StatusBadges.For(check.IsEnabled ? check.Status : CheckStatus.Paused);
+                <tr class="t-@badge.Tone">
+                  <th scope="row" class="mono">@check.Target</th>
+                  <td>@badge.Label</td>
+                  <td>@check.LatestDetail</td>
+                  <td class="mono">@check.IntervalSeconds s</td>
+                  <td>
+                    @(check.LastRunAt is DateTimeOffset ran
+                      ? Elapsed.Describe(DateTimeOffset.UtcNow - ran) + " ago"
+                      : "never")
+                  </td>
+                  <td>@(check.IsPublic ? "yes" : "no")</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</section>
+
+<section class="group" aria-labelledby="incidents-heading">
+  <h2 id="incidents-heading" class="label">Incidents</h2>
+  @if (Model.Incidents.Count == 0)
+  {
+    <p class="empty">None recorded.</p>
+  }
+  else
+  {
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Started</th>
+            <th scope="col">Resolved</th>
+            <th scope="col">How it ended</th>
+            <th scope="col">Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var incident in Model.Incidents)
+          {
+            <tr>
+              <th scope="row" class="mono">@incident.Target</th>
+              <td>@incident.StartedAt.UtcDateTime.ToString("d MMM HH:mm", CultureInfo.InvariantCulture)</td>
+              <td>
+                @(incident.ResolvedAt is DateTimeOffset done
+                  ? done.UtcDateTime.ToString("d MMM HH:mm", CultureInfo.InvariantCulture)
+                  : "still open")
+              </td>
+              <td>@(incident.ResolutionReason?.ToString() ?? "—")</td>
+              <td>@(incident.LastErrorKind?.ToString() ?? "—")</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

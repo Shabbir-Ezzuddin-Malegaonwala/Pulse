@@ -65,11 +65,11 @@
               <span class="roster-meta">
                 @if (monitor.UptimePercentage is double percentage)
                 {
-                  <span>@percentage.ToString("0.##", CultureInfo.InvariantCulture)% over @Elapsed.Describe(monitor.Measured) of data</span>
+                  <span>@percentage.ToString("0.00", CultureInfo.InvariantCulture)% over @Elapsed.Describe(monitor.Measured) of data</span>
                 }
                 else
                 {
-                  <span>nothing measured in the last @Model.WindowLabel</span>
+                  <span>@CoverageNote.For(monitor.Measured, Model.WindowLabel)</span>
                 }
               </span>
             </li>

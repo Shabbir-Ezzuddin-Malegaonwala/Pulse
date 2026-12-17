@@ -1,0 +1,76 @@
+@model ContactOptions
+@{
+  ViewData["Title"] = "Contact";
+  ViewData["Shell"] = "landing";
+}
+
+<section class="band band--page" aria-labelledby="contact-heading">
+  <div class="column column--centred stagger">
+    <p class="eyebrow">Contact</p>
+    <h1 id="contact-heading" class="display">A real person reads these.</h1>
+    <p class="lede">
+      There is no ticket queue and no chatbot. Write, and you get an answer from somebody who can
+      change the product.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="reach-heading">
+  <div class="column">
+    <h2 id="reach-heading" class="section-title">How to reach us</h2>
+
+    @if (Model.IsConfigured)
+    {
+      <dl class="readouts">
+        @if (!string.IsNullOrWhiteSpace(Model.Organisation))
+        {
+          <div><dt>Who we are</dt><dd>@Model.Organisation</dd></div>
+        }
+        <div>
+          <dt>Email</dt>
+          <dd><a href="mailto:@Model.Email">@Model.Email</a></dd>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Location))
+        {
+          <div><dt>Where</dt><dd>@Model.Location</dd></div>
+        }
+        <div><dt>Reply</dt><dd>@Model.ResponseTime</dd></div>
+      </dl>
+    }
+    else
+    {
+      @* An invented address is worse than none: somebody writes to it, hears nothing, and concludes
+         the product is abandoned. Until it is configured, this page says so. *@
+      <p class="notice">
+        No contact address is configured on this deployment yet. If you are evaluating Pulse and need
+        to reach whoever runs it, ask the person who gave you this address &mdash; we would rather say
+        that than print an address nobody is reading.
+      </p>
+    }
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="useful-heading">
+  <div class="column">
+    <p class="eyebrow">Before you write</p>
+    <h2 id="useful-heading" class="section-title">Two things that make an answer faster</h2>
+
+    <ul class="steps">
+      <li>
+        <h3>If we called your site down and it was not</h3>
+        <p>
+          Send the address and roughly when. We keep every result, including the failed ones, with the
+          exact error &mdash; a name that did not resolve, a refused connection, a certificate that
+          did not validate. That usually settles it in one message.
+        </p>
+      </li>
+      <li>
+        <h3>If you need a limit raised</h3>
+        <p>
+          Say which one and why. Paid plans cannot be bought yet, so limits are raised by hand in the
+          meantime rather than by a payment form that does not exist.
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>

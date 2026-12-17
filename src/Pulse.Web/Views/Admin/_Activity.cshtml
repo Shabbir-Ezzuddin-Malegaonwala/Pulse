@@ -1,0 +1,36 @@
+@model IReadOnlyList<AdminActionRowViewModel>
+
+<div class="tablewrap">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">When</th>
+        <th scope="col">Administrator</th>
+        <th scope="col">Did</th>
+        <th scope="col">Account</th>
+        <th scope="col">Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var row in Model)
+      {
+        <tr>
+          <td>@row.At.UtcDateTime.ToString("d MMM yyyy HH:mm", CultureInfo.InvariantCulture)</td>
+          <td class="mono">@row.AdministratorEmail</td>
+          <td>
+            @(row.Kind switch
+            {
+              AdminActionKind.ViewedAccount => "opened the account",
+              AdminActionKind.ChangedPlan => "changed the plan",
+              AdminActionKind.Suspended => "suspended the account",
+              AdminActionKind.Restored => "restored the account",
+              _ => row.Kind.ToString(),
+            })
+          </td>
+          <td>@row.TenantName</td>
+          <td>@row.Detail</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

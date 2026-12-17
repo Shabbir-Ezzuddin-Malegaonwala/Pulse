@@ -28,17 +28,25 @@ public sealed class CheckFormViewModel
     [Range(1, 65535)]
     public int? Port { get; set; }
 
+    // Stated on the form as well as enforced on save, because a rule a person only meets by being
+    // refused is a rule they were never told.
+    public int IntervalFloorSeconds { get; set; } = CheckRules.MinIntervalSeconds;
+
+    public string PlanName { get; set; } = string.Empty;
+
+    // How many checks the account has, and may have. Stated on the form for the same reason the
+    // interval floor is: a limit somebody only meets by being refused is a limit they were never told.
+    public int ChecksUsed { get; set; }
+
+    public int CheckLimit { get; set; }
+
     [Display(Name = "Interval (seconds)")]
     [Range(CheckRules.MinIntervalSeconds, CheckRules.MaxIntervalSeconds)]
     public int IntervalSeconds { get; set; } = 60;
 
     [Display(Name = "Timeout (ms)")]
-    [Range(1, 3_600_000)]
+    [Range(CheckRules.MinTimeoutMs, CheckRules.MaxTimeoutMs)]
     public int TimeoutMs { get; set; } = 5000;
-
-    [Display(Name = "Retry delay (seconds)")]
-    [Range(1, CheckRules.MaxIntervalSeconds)]
-    public int RetryDelaySeconds { get; set; } = 30;
 
     [Display(Name = "Failure threshold")]
     [Range(1, 100)]

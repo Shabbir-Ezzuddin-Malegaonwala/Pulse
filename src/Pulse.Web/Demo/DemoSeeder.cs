@@ -29,8 +29,25 @@ public sealed class DemoSeeder(IServiceScopeFactory scopeFactory, IServer server
 
         // The demo account is what the landing page shows, so it is reconciled to its definition on every
         // start rather than only filled in once.
-        context.Sites.RemoveRange(await context.Sites
+        //
+        // Retiring a site takes its checks with it, and a check may not be removed while its history
+        // exists - the foreign key restricts rather than cascades, so that no delete quietly becomes
+        // an enormous one. Everything below the site therefore comes away first, deepest last.
+        var retiredSites = await context.Sites
             .Where(s => !DemoData.SiteIds.Contains(s.Id))
+            .Select(s => s.Id)
+            .ToListAsync(cancellationToken);
+
+        await RetireChecksAsync(
+            context,
+            await context.Checks
+                .Where(c => retiredSites.Contains(c.SiteId))
+                .Select(c => c.Id)
+                .ToListAsync(cancellationToken),
+            cancellationToken);
+
+        context.Sites.RemoveRange(await context.Sites
+            .Where(s => retiredSites.Contains(s.Id))
             .ToListAsync(cancellationToken));
 
         foreach (var definition in DemoData.Sites)
@@ -49,9 +66,13 @@ public sealed class DemoSeeder(IServiceScopeFactory scopeFactory, IServer server
 
         await context.SaveChangesAsync(cancellationToken);
 
-        context.Checks.RemoveRange(await context.Checks
-            .Where(c => !DemoData.CheckIds.Contains(c.Id))
-            .ToListAsync(cancellationToken));
+        await RetireChecksAsync(
+            context,
+            await context.Checks
+                .Where(c => !DemoData.CheckIds.Contains(c.Id))
+                .Select(c => c.Id)
+                .ToListAsync(cancellationToken),
+            cancellationToken);
 
         var port = LocalPort();
 
@@ -86,18 +107,48 @@ public sealed class DemoSeeder(IServiceScopeFactory scopeFactory, IServer server
             check.Port = definition.Kind == CheckKind.Tcp ? definition.Port : isLocal ? port : null;
             check.IntervalSeconds = DemoData.IntervalSeconds;
             check.TimeoutMs = DemoData.TimeoutMs;
-            check.RetryDelaySeconds = DemoData.RetryDelaySeconds;
             check.FailureThreshold = DemoData.FailureThreshold;
             check.DegradedMs = definition.DegradedMs;
             check.ExpectContent = definition.ExpectContent;
             check.IsEnabled = true;
-            check.IsPublic = true;
+
+            // The confirmation fixture probes this application's own endpoint. It belongs on the demo
+            // board, where it demonstrates the rule, and nowhere near a page a stranger reads as a
+            // customer's: "localhost/demo/flap" published as a monitored target is a scaffolding leak.
+            check.IsPublic = !isLocal;
         }
 
         await context.SaveChangesAsync(cancellationToken);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    private static async Task RetireChecksAsync(
+        ApplicationDbContext context,
+        List<Guid> checkIds,
+        CancellationToken cancellationToken)
+    {
+        if (checkIds.Count == 0)
+        {
+            return;
+        }
+
+        await context.CheckResults
+            .Where(r => checkIds.Contains(r.CheckId))
+            .ExecuteDeleteAsync(cancellationToken);
+
+        await context.Incidents
+            .Where(i => checkIds.Contains(i.CheckId))
+            .ExecuteDeleteAsync(cancellationToken);
+
+        await context.CheckSchedules
+            .Where(s => checkIds.Contains(s.CheckId))
+            .ExecuteDeleteAsync(cancellationToken);
+
+        await context.Checks
+            .Where(c => checkIds.Contains(c.Id))
+            .ExecuteDeleteAsync(cancellationToken);
+    }
 
     private static CheckStatus AddHistory(ApplicationDbContext context, DemoCheck definition, int index, DateTimeOffset now)
     {
@@ -124,6 +175,7 @@ public sealed class DemoSeeder(IServiceScopeFactory scopeFactory, IServer server
                 ScheduledFor = at,
                 CheckedAt = at,
                 Status = latest,
+                IntervalSeconds = (int)TimeSpan.FromHours(1).TotalSeconds,
                 ResponseMs = down ? null : responseMs,
                 StatusCode = down ? 502 : 200,
                 ErrorKind = down ? ErrorKind.Http : null,

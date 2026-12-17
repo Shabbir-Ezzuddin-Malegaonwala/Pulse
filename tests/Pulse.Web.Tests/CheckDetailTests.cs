@@ -43,6 +43,16 @@ public sealed class CheckDetailTests(PostgresFixture fixture) : IDisposable
         {
             (await seed.Checks.SingleAsync()).CreatedAt = now.AddMinutes(-91);
 
+            // Eighty-one of the observations below succeed, so the schedule must say the address has
+            // answered. A fixture with successful results and a null LastSuccessAt describes a state
+            // that cannot occur, and the product now reads that field to decide whether it has any
+            // availability to report at all.
+            var schedule = await seed.CheckSchedules.SingleAsync();
+
+            schedule.LastSuccessAt = now.AddMinutes(-1);
+            schedule.LastRunAt = now.AddMinutes(-1);
+            schedule.LatestStatus = CheckStatus.Up;
+
             // Ninety observations at the check's one-minute interval, nine of them failures.
             for (var minute = 90; minute >= 1; minute--)
             {
@@ -52,6 +62,7 @@ public sealed class CheckDetailTests(PostgresFixture fixture) : IDisposable
                     CheckId = checkId,
                     ScheduledFor = now.AddMinutes(-minute),
                     CheckedAt = now.AddMinutes(-minute),
+                    IntervalSeconds = 60,
                     Status = down ? CheckStatus.Down : CheckStatus.Up,
                     ResponseMs = down ? null : 42,
                     StatusCode = down ? 502 : 200,
@@ -74,7 +85,8 @@ public sealed class CheckDetailTests(PostgresFixture fixture) : IDisposable
 
         var page = await browser.GetAsync(FormattableString.Invariant($"/checks/{checkId}"));
 
-        Assert.Contains("90%", page, StringComparison.Ordinal);
+        // D-18: two decimals, always. Three of the four places that print a percentage used "0.##".
+        Assert.Contains("90.00%", page, StringComparison.Ordinal);
         Assert.Contains("24 hours", page, StringComparison.Ordinal);
         Assert.Contains("of data", page, StringComparison.Ordinal);
         Assert.Contains(now.AddMinutes(-48).UtcDateTime.ToString("u", CultureInfo.InvariantCulture), page, StringComparison.Ordinal);
@@ -114,7 +126,7 @@ public sealed class CheckDetailTests(PostgresFixture fixture) : IDisposable
         var siteId = await scoped.Sites.Select(s => s.Id).SingleAsync();
 
         // Port 1 refuses immediately, so the probe answers without depending on anything listening.
-        await browser.AddHttpCheckAsync(siteId, "http://localhost:1/", 60);
+        await browser.AddHttpCheckAsync(siteId, "http://localhost:1/", 300);
 
         return (tenantId, await scoped.Checks.Select(c => c.Id).SingleAsync());
     }

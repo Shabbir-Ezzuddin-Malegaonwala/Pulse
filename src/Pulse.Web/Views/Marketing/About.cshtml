@@ -1,0 +1,74 @@
+@{
+  ViewData["Title"] = "About";
+  ViewData["Shell"] = "landing";
+}
+
+<section class="band band--page" aria-labelledby="about-heading">
+  <div class="column column--centred stagger">
+    <p class="eyebrow">About</p>
+    <h1 id="about-heading" class="display">A small tool that refuses to overstate itself.</h1>
+    <p class="lede">
+      Pulse watches addresses and tells you when one stops answering. That is the entire product, and
+      the discipline is in what it does not do.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="why-heading">
+  <div class="column">
+    <p class="eyebrow">Why it exists</p>
+    <h2 id="why-heading" class="section-title">Most monitoring is ignored within a fortnight</h2>
+    <p class="prose">
+      Not because it stops working &mdash; because it cries wolf. A tool that alerts on a single
+      dropped packet trains you to swipe its messages away, and then it is worth nothing on the
+      morning that matters. Everything here is arranged around not becoming that: failures are
+      confirmed before they are called outages, one alert covers one outage, and a check that has
+      never answered is reported as never having answered rather than as broken.
+    </p>
+    <p class="prose">
+      The same instinct governs the numbers. An availability figure is printed with the amount of
+      time actually measured beside it, and when too little was measured to support the claim, no
+      figure is printed at all. A percentage nobody can question is worth more than a flattering one.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="built-heading">
+  <div class="column">
+    <p class="eyebrow">How it is built</p>
+    <h2 id="built-heading" class="section-title">Boring on purpose</h2>
+    <p class="prose">
+      ASP.NET Core and PostgreSQL. Server-rendered pages, no single-page framework, no build step for
+      the front end. One process runs the web application and the scheduler, and the whole thing
+      starts with one command against one database.
+    </p>
+    <p class="prose">
+      That is a deliberate ceiling, not an oversight. A monitoring product that cannot itself be
+      started, understood and repaired quickly is the wrong shape for the job it is doing.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="status-heading">
+  <div class="column">
+    <p class="eyebrow">Where it stands</p>
+    <h2 id="status-heading" class="section-title">Early, and saying so</h2>
+    <p class="prose">
+      This is a working product rather than a finished one. The
+      <a asp-controller="Marketing" asp-action="Features">features page</a> lists what exists and what
+      does not, in two separate tables, and paid plans cannot be bought because no payment provider is
+      connected. When something is not built, it is named as not built &mdash; on the page where you
+      would otherwise assume it was.
+    </p>
+  </div>
+</section>
+
+<section class="band band--cta" aria-labelledby="about-cta">
+  <div class="column column--centred">
+    <h2 id="about-cta" class="section-title">Questions are welcome, including hard ones.</h2>
+    <p class="row row--centred">
+      <a class="btn btn--primary btn--lg" asp-controller="Marketing" asp-action="Contact">Get in touch</a>
+      <a class="btn btn--ghost btn--lg" asp-controller="Marketing" asp-action="Faq">Read the questions</a>
+    </p>
+  </div>
+</section>

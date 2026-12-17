@@ -51,24 +51,48 @@ public sealed class StatusPageProjection(
                     .Where(s => s.CheckId == c.Id)
                     .Select(s => (CheckStatus?)s.LatestStatus)
                     .FirstOrDefault(),
+
+                // Whether this address has ever once answered. Without it the page printed "0%" beside
+                // a badge reading "Never answered" - two contradictory claims on the same row.
+                EverAnswered = context.CheckSchedules
+                    .Where(s => s.CheckId == c.Id)
+                    .Select(s => s.LastSuccessAt != null)
+                    .FirstOrDefault(),
                 Latest = context.CheckResults
                     .Where(r => r.CheckId == c.Id)
-                    .OrderByDescending(r => r.CheckedAt)
+                    // Ordered by the slot, not by the moment the row was written. The key that
+                    // decides "already answered" is (CheckId, ScheduledFor), so ordering by
+                    // anything else lets a retried or slow probe put the two into different
+                    // orders - and it is the ordering the primary key already serves.
+                    .OrderByDescending(r => r.ScheduledFor)
                     .Select(r => new { r.CheckedAt, r.Status, r.ResponseMs, r.StatusCode, r.ErrorKind })
                     .FirstOrDefault(),
             })
             .ToListAsync(cancellationToken);
 
         var ids = rows.ConvertAll(r => r.Id);
-        var earliest = now - _window - TimeSpan.FromSeconds(rows.Count == 0 ? 0 : rows.Max(r => r.IntervalSeconds));
+        var earliest = now - _window;
 
-        var samples = await context.CheckResults
-            .Where(r => ids.Contains(r.CheckId) && r.CheckedAt >= earliest)
-            .Select(r => new { r.CheckId, r.CheckedAt, r.Status })
+        // Grouped in the database rather than walked in memory. Every public check's ninety days of
+        // observations is ~648,000 rows at the Professional ceiling and unbounded above it, on a route
+        // an anonymous visitor can request as often as they like. This returns one row per check per
+        // status - at most a few dozen - and leaves the reading of them to Uptime, which is where the
+        // rule lives.
+        var totals = await context.CheckResults
+            .Where(r => ids.Contains(r.CheckId) && r.ScheduledFor >= earliest && r.ScheduledFor < now)
+            .GroupBy(r => new { r.CheckId, r.Status })
+            .Select(g => new
+            {
+                g.Key.CheckId,
+                g.Key.Status,
+                Seconds = g.Sum(r => (long)r.IntervalSeconds),
+            })
             .ToListAsync(cancellationToken);
 
         var incidents = await context.Incidents
-            .Where(i => ids.Contains(i.CheckId) && i.ResolvedAt != null)
+            // Bounded to the same ninety days the rest of this page announces. It was not, so a
+            // two-year-old outage could appear under a heading claiming ninety days of history.
+            .Where(i => ids.Contains(i.CheckId) && i.ResolvedAt != null && i.ResolvedAt >= earliest)
             .OrderByDescending(i => i.ResolvedAt)
             .Take(_incidentRows)
             .Select(i => new { i.CheckId, i.StartedAt, ResolvedAt = i.ResolvedAt!.Value })
@@ -78,13 +102,16 @@ public sealed class StatusPageProjection(
             .Where(r => ids.Contains(r.CheckId) && r.ObservedFrom == DemoData.SeedOrigin)
             .MaxAsync(r => (DateTimeOffset?)r.CheckedAt, cancellationToken);
 
-        var measured = samples.ToLookup(s => s.CheckId, s => (s.CheckedAt, s.Status));
+        var measured = totals.ToLookup(t => t.CheckId, t => (t.Status, TimeSpan.FromSeconds(t.Seconds)));
 
         var monitors = rows.ConvertAll(c =>
         {
             // A window reaching back past the check's creation is not 100% available, it is unmeasured.
             var from = now - _window < c.CreatedAt ? c.CreatedAt : now - _window;
-            var coverage = Uptime.Over(measured[c.Id], from, now, TimeSpan.FromSeconds(c.IntervalSeconds));
+
+            // The label is the ninety days this page announces; the measurable span is how much of it
+            // the check has existed for. They are different numbers and the guard needs the first.
+            var coverage = Uptime.FromTotals(measured[c.Id], label: _window, measurable: now - from, everAnswered: c.EverAnswered);
             var target = Wording.CheckName(c.Kind, c.Host, c.Path, c.Port);
             var latest = c.Status ?? CheckStatus.Pending;
             var detail = c.Latest is null

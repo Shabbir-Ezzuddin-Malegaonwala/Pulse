@@ -9,7 +9,11 @@ public static class Rollup
     {
         CheckStatus.Down => 4,
         CheckStatus.Degraded => 3,
-        CheckStatus.Unknown or CheckStatus.Pending => 2,
+        CheckStatus.Unknown => 2,
+
+        // Waiting for a first result is not a problem to be ranked above a working check. It used to
+        // be, which put a brand-new site at the top of the board under a headline calling it a fault.
+        CheckStatus.Pending => 0,
         CheckStatus.Up => 1,
         _ => 0,
     };
@@ -22,9 +26,23 @@ public static class Rollup
     {
         var enabled = checks.Where(c => c.IsEnabled).ToList();
 
+        // Two situations that both ended up badged "Never answered" and filed under affected, so the
+        // board accused people of a failure for doing exactly what it told them to.
+        //
+        // A site with nothing under it yet is the state every new account passes through between
+        // "name a site" and "add an address to it". Nothing has failed; nothing has been asked.
+        //
+        // A site whose checks are all paused is a deliberate act that worked. Reporting a correct
+        // action back as a fault teaches people the board is wrong, which is the one lesson this
+        // product cannot afford to teach.
+        if (checks.Count == 0)
+        {
+            return new SiteCardViewModel(siteId, siteName, CheckStatus.Pending, 0, 0, null);
+        }
+
         if (enabled.Count == 0)
         {
-            return new SiteCardViewModel(siteId, siteName, CheckStatus.Unknown, 0, 0, null);
+            return new SiteCardViewModel(siteId, siteName, CheckStatus.Paused, 0, 0, null);
         }
 
         var considered = enabled.Where(c => Severity(c.Status) > 0).ToList();
@@ -36,13 +54,15 @@ public static class Rollup
 
         var worst = considered
             .OrderByDescending(c => Severity(c.Status))
-            .ThenBy(c => c.EnteredStateAt)
+            // Longest-standing first among equals; a check whose start is unknown sorts as oldest,
+            // because it has been in this state longer than the window can show.
+            .ThenBy(c => c.EnteredStateAt ?? DateTimeOffset.MinValue)
             .First();
 
         var status = worst.Status is CheckStatus.Pending ? CheckStatus.Unknown : worst.Status;
         var cause = status is CheckStatus.Up
             ? null
-            : new CauseViewModel(worst.CheckId, worst.CheckName, worst.Detail, now - worst.EnteredStateAt);
+            : new CauseViewModel(worst.CheckId, worst.CheckName, worst.Detail, worst.EnteredStateAt is DateTimeOffset entered ? now - entered : null);
 
         return new SiteCardViewModel(
             siteId,

@@ -6,6 +6,32 @@ namespace Pulse.Web.Checking;
 
 public sealed class IncidentService(ApplicationDbContext context) : IIncidentService
 {
+    public async Task CloseAsync(
+        Guid checkId,
+        ResolutionReason reason,
+        DateTimeOffset at,
+        CancellationToken cancellationToken)
+    {
+        // Cross-tenant like the rest of this service: closing an incident runs from the scheduler as
+        // well as from a signed-in user, and the search is confined by a CheckId the caller has
+        // already resolved for its own tenant.
+        var open = await context.Incidents
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(i => i.CheckId == checkId && i.ResolvedAt == null, cancellationToken);
+
+        if (open is null)
+        {
+            return;
+        }
+
+        open.ResolvedAt = at;
+        open.ResolutionReason = reason;
+
+        // Deliberately no notification. The person who turned the check off does not need an email
+        // saying the target recovered, because it did not - we stopped asking.
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<IncidentChange?> ApplyAsync(
         Check check,
         CheckTransition transition,
@@ -18,6 +44,8 @@ public sealed class IncidentService(ApplicationDbContext context) : IIncidentSer
             return null;
         }
 
+        // Opening and closing incidents runs from the scheduler, which belongs to no tenant. The
+        // search is confined by CheckId, and the check was already resolved for this tenant.
         var open = await context.Incidents
             .IgnoreQueryFilters()
             .FirstOrDefaultAsync(i => i.CheckId == check.Id && i.ResolvedAt == null, cancellationToken);
@@ -45,8 +73,20 @@ public sealed class IncidentService(ApplicationDbContext context) : IIncidentSer
         }
 
         var incidentId = Guid.NewGuid();
-        // The outage began at the first failed observation, and the failures since are one interval apart.
-        var startedAt = observedAt - TimeSpan.FromSeconds((transition.ConsecutiveFailures - 1) * check.IntervalSeconds);
+
+        // Read from the observations rather than derived from the check's CURRENT interval. Deriving
+        // it assumed every failure in the streak was one present-day interval apart, so widening an
+        // interval from a minute to an hour between two failures dated the outage two hours early and
+        // the board announced "for 2 hours" about a two-minute outage. The rows know when they were.
+        //
+        // Cross-tenant like the rest of this service: the caller resolved the check for its tenant.
+        var startedAt = await context.CheckResults
+            .IgnoreQueryFilters()
+            .Where(r => r.CheckId == check.Id)
+            .OrderByDescending(r => r.ScheduledFor)
+            .Take(transition.ConsecutiveFailures)
+            .MinAsync(r => (DateTimeOffset?)r.ScheduledFor, cancellationToken)
+            ?? observedAt;
 
         // Raw SQL: this path is cross-tenant, so the stamping interceptor has no tenant to apply on insert.
         await context.Database.ExecuteSqlInterpolatedAsync(

@@ -11,6 +11,13 @@ public static class Elapsed
     {
         var seconds = (long)Math.Max(span.TotalSeconds, 0);
 
+        // Rounding a real measurement down to "0 seconds" reads as no data at all, which is a
+        // different claim from the one the caller is making.
+        if (seconds == 0 && span > TimeSpan.Zero)
+        {
+            return "under a second";
+        }
+
         if (seconds < 90)
         {
             return Unit(seconds, "second");

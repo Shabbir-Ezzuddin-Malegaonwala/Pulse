@@ -1,0 +1,31 @@
+@model IReadOnlyList<AccountRowViewModel>
+@{
+  ViewData["Title"] = "Accounts";
+  var search = ViewData["Search"] as string;
+}
+
+<div class="page-head">
+  <h1>Accounts</h1>
+  <p class="actions"><a class="btn" asp-action="Index">Platform</a></p>
+</div>
+
+<form method="get" class="panel stack" role="search">
+  <div class="field">
+    <label for="q">Find an account</label>
+    <input id="q" name="q" value="@search" placeholder="part of the organisation name" />
+  </div>
+  <p class="actions"><button type="submit" class="btn btn--primary">Search</button></p>
+</form>
+
+@if (Model.Count == 0)
+{
+  <p class="empty">
+    @(string.IsNullOrWhiteSpace(search)
+      ? "No accounts yet. The first sign-up appears here."
+      : "No account matches that name.")
+  </p>
+}
+else
+{
+  <partial name="_Accounts" model="Model" />
+}

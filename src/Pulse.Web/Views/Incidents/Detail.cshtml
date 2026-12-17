@@ -1,0 +1,117 @@
+@model IncidentDetailViewModel
+@{
+  var incident = Model.Incident;
+  ViewData["Title"] = incident.Target;
+  var tone = incident.IsOpen ? "bad" : "ok";
+}
+
+<div class="page-head t-@tone">
+  <h1 class="mono">@incident.Target</h1>
+  <p class="actions"><a class="btn" asp-action="Index">All incidents</a></p>
+</div>
+
+<p class="crumbs">
+  <span>@incident.SiteName</span>
+  <a asp-controller="Checks" asp-action="Detail" asp-route-id="@incident.CheckId">Check history</a>
+</p>
+
+<section class="panel stack t-@tone" aria-label="Summary">
+  <h2>@Model.What</h2>
+  <dl class="readouts">
+    <div>
+      <dt>Started</dt>
+      <dd>@incident.StartedAt.UtcDateTime.ToString("d MMM yyyy HH:mm", CultureInfo.InvariantCulture)</dd>
+    </div>
+    <div>
+      <dt>@(incident.IsOpen ? "Going on for" : "Lasted")</dt>
+      <dd class="mono">@Elapsed.Describe(incident.Duration)</dd>
+    </div>
+    <div>
+      <dt>Alert sent</dt>
+      <dd>@(Model.NotifiedAt is DateTimeOffset sent ? sent.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture) : "no")</dd>
+    </div>
+    <div>
+      <dt>Picked up by</dt>
+      <dd>@(incident.AcknowledgedBy ?? "nobody yet")</dd>
+    </div>
+  </dl>
+</section>
+
+@if (incident.NeedsAttention)
+{
+  @* Only offered while it is both open and unclaimed. Acknowledging something already closed would
+     record a fact that was never true. *@
+  <section class="panel stack" aria-labelledby="ack-heading">
+    <h2 id="ack-heading" class="label">Say you are on it</h2>
+    <p class="prose">
+      This moves the outage off the unclaimed list so that the next person to look does not start the
+      same work again. It does not close anything &mdash; the check decides that when the address
+      answers.
+    </p>
+    <form asp-action="Acknowledge" asp-route-id="@incident.Id" method="post" class="stack">
+      <div class="field">
+        <label for="note">What you know so far</label>
+        <input id="note" name="note" placeholder="deploy went wrong, rolling back" />
+        <span class="field-hint">Optional, and read by whoever looks next.</span>
+      </div>
+      <p class="actions"><button type="submit" class="btn btn--primary">I am on this</button></p>
+    </form>
+  </section>
+}
+else if (Model.AcknowledgedNote is string note)
+{
+  <p class="notice">@incident.AcknowledgedBy: @note</p>
+}
+
+<section class="group" aria-labelledby="timeline-heading">
+  <h2 id="timeline-heading" class="label">What happened, in order</h2>
+  <ul class="steps">
+    @foreach (var moment in Model.Timeline)
+    {
+      <li>
+        <h3>@moment.At.UtcDateTime.ToString("d MMM HH:mm", CultureInfo.InvariantCulture) &mdash; @moment.What</h3>
+        @if (!string.IsNullOrWhiteSpace(moment.Detail))
+        {
+          <p>@moment.Detail</p>
+        }
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="group" aria-labelledby="around-heading">
+  <h2 id="around-heading" class="label">The readings around it</h2>
+  <p class="prose">
+    An hour either side, so the last good reading before it broke and the first good one after are both
+    on the page. Rows inside the outage are marked.
+  </p>
+  @if (Model.Observations.Count == 0)
+  {
+    <p class="empty">No readings were kept for this period.</p>
+  }
+  else
+  {
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">When</th>
+            <th scope="col">Result</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var observation in Model.Observations)
+          {
+            var badge = StatusBadges.For(observation.Status);
+            <tr class="t-@badge.Tone">
+              <th scope="row" class="mono">@observation.At.UtcDateTime.ToString("d MMM HH:mm", CultureInfo.InvariantCulture)</th>
+              <td>@observation.What</td>
+              <td>@(observation.WithinIncident ? "during the outage" : string.Empty)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

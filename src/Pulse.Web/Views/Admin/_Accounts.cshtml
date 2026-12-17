@@ -1,0 +1,51 @@
+@model IReadOnlyList<AccountRowViewModel>
+
+<div class="tablewrap">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Account</th>
+        <th scope="col">Plan</th>
+        <th scope="col">Checks</th>
+        <th scope="col">Open</th>
+        <th scope="col">Last result</th>
+        <th scope="col">Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var account in Model)
+      {
+        <tr>
+          <th scope="row">
+            <a asp-action="Account" asp-route-tenantId="@account.TenantId">@account.Name</a>
+            @if (!account.IsActive)
+            {
+              <span class="chip">suspended</span>
+            }
+          </th>
+          <td>@account.Plan</td>
+          <td class="mono">
+            @account.Checks of @account.CheckLimit
+            @if (account.AtLimit)
+            {
+              <span class="chip">at limit</span>
+            }
+          </td>
+          <td class="mono">@account.OpenIncidents</td>
+          <td>
+            @if (account.LastResultAt is DateTimeOffset last)
+            {
+              @(Elapsed.Describe(DateTimeOffset.UtcNow - last) + " ago")
+            }
+            else
+            {
+              @* An account with no results is either brand new or has stopped. Both are worth seeing. *@
+              <span class="dim">never</span>
+            }
+          </td>
+          <td>@account.CreatedAt.UtcDateTime.ToString("d MMM yyyy", CultureInfo.InvariantCulture)</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

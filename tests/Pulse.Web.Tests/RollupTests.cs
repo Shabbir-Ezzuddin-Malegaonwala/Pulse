@@ -46,23 +46,28 @@ public sealed class RollupTests
     }
 
     [Fact]
-    public void ASiteWithNoEnabledChecksIsUnknown()
+    public void ASiteWithNoEnabledChecksIsPaused()
     {
+        // Same again: it said Unknown, so pausing every check on a site reported the pause back as
+        // "Never answered" and filed it under the sites needing attention.
         var card = Rollup.ForSite(
             _siteId,
             "site",
             [Snapshot("disabled", CheckStatus.Up) with { IsEnabled = false }],
             _now);
 
-        Assert.Equal(CheckStatus.Unknown, card.Status);
+        Assert.Equal(CheckStatus.Paused, card.Status);
         Assert.Equal(0, card.TotalCount);
         Assert.Null(card.Cause);
     }
 
     [Fact]
-    public void ASiteWithNoChecksAtAllIsUnknown()
+    public void ASiteWithNoChecksAtAllIsWaitingNotFailing()
     {
-        Assert.Equal(CheckStatus.Unknown, Rollup.ForSite(_siteId, "site", [], _now).Status);
+        // This asserted Unknown, which the badge renders as "Never answered". It was written to lock
+        // in what the code did rather than to defend anything a person needs, and what the code did
+        // was accuse every new account of a failure between naming a site and adding an address to it.
+        Assert.Equal(CheckStatus.Pending, Rollup.ForSite(_siteId, "site", [], _now).Status);
     }
 
     [Fact]
@@ -135,4 +140,34 @@ public sealed class RollupTests
 
     private static CheckSnapshot Snapshot(string name, CheckStatus status) =>
         new(Guid.NewGuid(), _siteId, "site", name, status, true, "detail", _now.AddMinutes(-5));
+
+    [Fact]
+    public void ASiteWithNoChecksIsNotAccusedOfNeverAnswering()
+    {
+        // The product's own first-run order is: name a site, then add addresses to it. Between those
+        // two steps the site was badged "Never answered" and filed under affected, so every new user
+        // was told they had a failure before they had asked us to watch anything. Nothing has failed;
+        // nothing has been asked.
+        var card = Rollup.ForSite(Guid.NewGuid(), "brand new", [], _now);
+
+        Assert.NotEqual(CheckStatus.Unknown, card.Status);
+        Assert.Equal(0, Rollup.Severity(card.Status));
+    }
+
+    [Fact]
+    public void ASiteWhoseChecksAreAllPausedIsPausedRatherThanUnanswered()
+    {
+        // Pausing is a deliberate act that worked. Reporting it back as a fault teaches people that
+        // the board is wrong, which is the one lesson this product cannot afford to teach.
+        var paused = new[]
+        {
+            new CheckSnapshot(Guid.NewGuid(), _siteId, "site", "a", CheckStatus.Up, false, "detail", _now),
+            new CheckSnapshot(Guid.NewGuid(), _siteId, "site", "b", CheckStatus.Down, false, "detail", _now),
+        };
+
+        var card = Rollup.ForSite(Guid.NewGuid(), "all paused", paused, _now);
+
+        Assert.Equal(CheckStatus.Paused, card.Status);
+        Assert.Equal(0, Rollup.Severity(card.Status));
+    }
 }

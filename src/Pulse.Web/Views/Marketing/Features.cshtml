@@ -1,0 +1,124 @@
+@{
+  ViewData["Title"] = "Features";
+  ViewData["Shell"] = "landing";
+}
+
+<section class="band band--page" aria-labelledby="features-heading">
+  <div class="column column--centred stagger">
+    <p class="eyebrow">Features</p>
+    <h1 id="features-heading" class="display">What you find out, and what we have not built.</h1>
+    <p class="lede">
+      Two lists. The second one exists because a product that describes what it intends as though it
+      were finished is the same failure as a status page reporting 100% for a check that never
+      answered — just pointed at a different reader.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="today-heading">
+  <div class="column">
+    <p class="eyebrow">Built and running</p>
+    <h2 id="today-heading" class="section-title">What it does today</h2>
+
+    <ul class="steps">
+      <li>
+        <h3>Know that the page loaded</h3>
+        <p>
+          We ask for the page the way a browser does and record what came back — the status code and
+          how long the whole response took.
+        </p>
+      </li>
+      <li>
+        <h3>Know that the page is right</h3>
+        <p>
+          A page can return "OK" and still be broken. Give us a word that only appears when it works —
+          <em>Add to basket</em> — and we check for it every time. Or a word that must never appear,
+          like a stack trace.
+        </p>
+      </li>
+      <li>
+        <h3>Know that the port is open</h3>
+        <p>
+          For the things that are not web pages: a database, a mail server, an API on a custom port.
+          We open a connection and report whether it was accepted.
+        </p>
+      </li>
+      <li>
+        <h3>Know how slow it got</h3>
+        <p>
+          Response time on every observation, kept as history you can look back through. Set a
+          threshold and slow becomes its own state — <em>degraded</em> — rather than being lumped in
+          with working or with broken.
+        </p>
+      </li>
+      <li>
+        <h3>Be told once</h3>
+        <p>
+          Email, after confirmation, once per outage rather than once per failed check. And once more
+          when it recovers, with how long it lasted.
+        </p>
+      </li>
+      <li>
+        <h3>Show your customers</h3>
+        <p>
+          A public status page at its own address, showing only the checks you choose to publish, with
+          the coverage behind every number printed next to it.
+        </p>
+      </li>
+      <li>
+        <h3>One site, many addresses</h3>
+        <p>
+          A site is the thing you own; a check is one address watched. Put the home page, the checkout,
+          the API and the database port under one site and the board tells you which one is
+          responsible rather than just that something is wrong.
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="planned-heading">
+  <div class="column">
+    <p class="eyebrow">Not built</p>
+    <h2 id="planned-heading" class="section-title">What is planned, and honestly is not here yet</h2>
+
+    <table>
+      <thead>
+        <tr><th scope="col">Not built</th><th scope="col">Where it stands</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Certificate expiry warnings</td>
+          <td>The expiry is already read and stored on every HTTPS check. Nothing warns on it yet.</td>
+        </tr>
+        <tr>
+          <td>Time to first byte, response size</td>
+          <td>Neither is measured. Only total response time is.</td>
+        </tr>
+        <tr><td>Webhook alerts</td><td>Email only, today.</td></tr>
+        <tr>
+          <td>A record that an alert was delivered</td>
+          <td>We record that it was <em>sent</em>. Whether it arrived is a different fact, and needs a mail provider that reports bounces.</td>
+        </tr>
+        <tr><td>Scheduled reports</td><td>Not started.</td></tr>
+        <tr><td>SMS and phone calls</td><td>Not started.</td></tr>
+        <tr>
+          <td>More than one vantage point</td>
+          <td>We watch from one place. See the <a asp-controller="Marketing" asp-action="Faq">FAQ</a> for what that costs you.</td>
+        </tr>
+        <tr><td>Browser transactions, anomaly detection</td><td>Not started.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band band--cta" aria-labelledby="features-cta">
+  <div class="column column--centred">
+    <h2 id="features-cta" class="section-title">The free plan is the whole product, smaller.</h2>
+    <p class="prose">Ten checks, seven days of history, one status page. No card.</p>
+    <p class="row row--centred">
+      <a class="btn btn--primary btn--lg" asp-area="Identity" asp-page="/Account/Register">Start free</a>
+      <a class="btn btn--ghost btn--lg" asp-controller="Marketing" asp-action="Pricing">See the plans</a>
+    </p>
+  </div>
+</section>

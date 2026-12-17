@@ -22,6 +22,19 @@ public sealed class NextRunCalculatorTests
     }
 
     [Fact]
+    public void AClockThatMovesBackwardsDoesNotDragTheGridBackWithIt()
+    {
+        // NTP correction, or a daylight-saving mistake in a machine's local zone. The grid is built
+        // from the slot the check is already on, so the answer is the next slot either way - never an
+        // earlier one, which would re-open a slot that already has an answer.
+        var calculator = new NextRunCalculator(new FixedTimeProvider(_slot - TimeSpan.FromHours(3)));
+
+        var next = calculator.NextRun(new CheckSchedule { NextRunAt = _slot }, _check);
+
+        Assert.Equal(_slot.AddSeconds(60), next);
+    }
+
+    [Fact]
     public void AScheduleManyIntervalsBehindAdvancesToTheNextFutureSlot()
     {
         var now = _slot + TimeSpan.FromMinutes(10);

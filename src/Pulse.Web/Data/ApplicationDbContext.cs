@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Pulse.Web.Administration;
 using Pulse.Web.Domain;
 using Pulse.Web.Tenancy;
 
@@ -20,6 +21,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<CheckSchedule> CheckSchedules => Set<CheckSchedule>();
     public DbSet<CheckResult> CheckResults => Set<CheckResult>();
     public DbSet<Incident> Incidents => Set<Incident>();
+
+    // Not account-scoped, deliberately: it belongs to the platform and must outlive the account it
+    // refers to. An audit row that vanishes with its subject records nothing.
+    public DbSet<AdminAction> AdminActions => Set<AdminAction>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

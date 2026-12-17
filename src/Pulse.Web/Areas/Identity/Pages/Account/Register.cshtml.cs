@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
+using Pulse.Web.Administration;
 using Pulse.Web.Data;
 using Pulse.Web.Domain;
 
@@ -13,6 +15,7 @@ public sealed class RegisterModel(
     UserManager<AppUser> userManager,
     SignInManager<AppUser> signInManager,
     ApplicationDbContext context,
+    IOptions<PlatformAdminOptions> platformAdmin,
     TimeProvider timeProvider) : PageModel
 {
     [BindProperty]
@@ -28,6 +31,20 @@ public sealed class RegisterModel(
 
         if (!ModelState.IsValid)
         {
+            return Page();
+        }
+
+        // The address that will be granted the platform-administrator role is reserved. Registration
+        // is anonymous and unverified, so without this an attacker who learned or guessed the
+        // configured address could sign up as it and be handed every account on the next restart:
+        // the seeder grants the role by matching the email, and an email is a first-come claim.
+        if (platformAdmin.Value.IsConfigured
+            && string.Equals(Input.Email.Trim(), platformAdmin.Value.Email.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            // Deliberately says nothing about why. Confirming that this address is the administrator's
+            // would hand an attacker the one fact they came for.
+            ModelState.AddModelError("Input.Email", "That address cannot be registered here.");
+
             return Page();
         }
 
@@ -53,7 +70,17 @@ public sealed class RegisterModel(
         {
             foreach (var error in result.Errors)
             {
-                ModelState.AddModelError(string.Empty, error.Description);
+                // Identity's own wording is "Username 'ops@bigcustomer.com' is already taken", which
+                // hands a stranger the one fact Login and ForgotPassword are carefully written not to
+                // reveal. Registration cannot conceal it completely - an address that already has an
+                // account simply cannot be registered again - so what limits the attack is the `auth`
+                // rate limit of five attempts per quarter-hour, not the sentence. But the sentence
+                // need not read like a confirmation, and SPEC-04 C-19 already settled what it says.
+                ModelState.AddModelError(
+                    string.Empty,
+                    error.Code is "DuplicateUserName" or "DuplicateEmail"
+                        ? "That email address already has an account. Sign in instead, or use another address."
+                        : error.Description);
             }
 
             return Page();
@@ -78,7 +105,7 @@ public sealed class RegisterModel(
         public string Email { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(100, MinimumLength = 6)]
+        [StringLength(PasswordRules.MaximumLength, MinimumLength = PasswordRules.MinimumLength)]
         [DataType(DataType.Password)]
         [Display(Name = "Password")]
         public string Password { get; set; } = string.Empty;

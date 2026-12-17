@@ -1,0 +1,134 @@
+@{
+  ViewData["Title"] = "Questions";
+  ViewData["Shell"] = "landing";
+}
+
+<section class="band band--page" aria-labelledby="faq-heading">
+  <div class="column column--centred stagger">
+    <p class="eyebrow">Questions</p>
+    <h1 id="faq-heading" class="display">Including the ones that are awkward for us.</h1>
+    <p class="lede">
+      A monitoring product earns trust by what it admits, not by what it advertises.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="faq-list-heading">
+  <div class="column">
+    <h2 id="faq-list-heading" class="section-title">Twelve answers</h2>
+
+    <ul class="steps">
+      <li>
+        <h3>You told me my site was down when it was not. Why?</h3>
+        <p>
+          Most often: it was down, from where we stand, for the moments we looked. A page can be
+          reachable from your desk and not from ours. But there is an honest second answer &mdash; we
+          watch from one place, so trouble on <em>our</em> network looks exactly like trouble on yours.
+          We cannot yet tell those apart, and until we can, that is a real limitation rather than an
+          unlikely one. The confirmation threshold is the blunt instrument that removes most of it:
+          two failures in a row, not one.
+        </p>
+      </li>
+      <li>
+        <h3>How quickly will I know?</h3>
+        <p>
+          Your interval multiplied by your confirmation threshold. A five-minute check at a threshold
+          of two means an outage is confirmed within about ten minutes. Shortening either makes you
+          faster and noisier; that trade is yours, not ours.
+        </p>
+      </li>
+      <li>
+        <h3>Will you flood me with email?</h3>
+        <p>
+          One message when an outage is confirmed, one when it recovers. Not one per failed check. A
+          site down for an hour at one-minute intervals produces two emails, not sixty-one.
+        </p>
+      </li>
+      <li>
+        <h3>What does your uptime percentage actually mean?</h3>
+        <p>
+          Time, not attempts. Each result stands for the interval it opened, so an hour of five-minute
+          checks with two failures is ten minutes down out of sixty &mdash; not "2 of 12 failed". And
+          we always print how much of the window we actually measured next to the number. If we
+          measured too little to support the claim, we show the coverage and no percentage at all.
+        </p>
+      </li>
+      <li>
+        <h3>My check says "never answered" instead of "down". Why the difference?</h3>
+        <p>
+          An outage is a departure from a working state. If an address has never once responded, we have
+          no working state to depart from &mdash; the address may simply be wrong. Calling that an
+          outage would put a permanent red mark on your board and alert you about something that was
+          never up.
+        </p>
+      </li>
+      <li>
+        <h3>Can I monitor something that is not a web page?</h3>
+        <p>
+          Yes &mdash; a TCP port. A database, a mail server, an API on a custom port. We open a
+          connection and report whether it was accepted.
+        </p>
+      </li>
+      <li>
+        <h3>Can I watch several pages of one site separately?</h3>
+        <p>
+          That is the point of the split. A <em>site</em> is the thing you own; a <em>check</em> is one
+          address watched. Put the home page, the checkout, the API and the database port under one
+          site, and the board names which of them is responsible rather than telling you "something is
+          wrong".
+        </p>
+      </li>
+      <li>
+        <h3>Does it run JavaScript, like a real browser?</h3>
+        <p>
+          No. We request the page and read what comes back. A single-page application whose shell loads
+          but whose data call fails will look healthy to us. That is a real gap, and the content
+          assertion is the workaround: pick a word that only appears once the page has genuinely
+          worked.
+        </p>
+      </li>
+      <li>
+        <h3>Will you hammer my server?</h3>
+        <p>
+          One request per interval per check. Checks added at the same moment are spread across the
+          interval rather than firing together. At the free plan's five-minute floor, ten checks is two
+          requests a minute in total.
+        </p>
+      </li>
+      <li>
+        <h3>Can my customers see this?</h3>
+        <p>
+          If you want them to. Each check has a switch for whether it appears on your public status
+          page, which lives at its own address and shows nothing else about your account.
+        </p>
+      </li>
+      <li>
+        <h3>What happens to my data if I leave?</h3>
+        <p>
+          Deleting a check deletes its results. Retention is by plan &mdash; seven days on free &mdash;
+          so data older than that is removed whether you ask or not. We do not sell anything to
+          anybody; there is nobody to sell it to.
+        </p>
+      </li>
+      <li>
+        <h3>Is this finished?</h3>
+        <p>
+          No, and the <a asp-controller="Marketing" asp-action="Features">features page</a> lists
+          exactly what is missing. Webhook alerts, certificate expiry warnings, scheduled reports and a
+          second vantage point are all named there as not built. What exists works and is tested; what
+          does not exist is not described as though it does.
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band--cta" aria-labelledby="faq-cta">
+  <div class="column column--centred">
+    <h2 id="faq-cta" class="section-title">Still deciding? Look at the demo.</h2>
+    <p class="prose">Real addresses, measured numbers, one of them deliberately failing.</p>
+    <p class="row row--centred">
+      <a class="btn btn--primary btn--lg" asp-controller="Dashboard" asp-action="Demo">View the live demo</a>
+    </p>
+  </div>
+</section>

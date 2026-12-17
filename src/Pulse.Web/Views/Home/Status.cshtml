@@ -1,0 +1,50 @@
+﻿@model int
+@{
+  var known = Model switch
+  {
+    404 => ("Nothing at that address",
+            "We do not have a page here. The address may be mistyped, or the page may have moved.",
+            "Not found"),
+    403 => ("That is not yours to see",
+            "You are signed in, but this belongs to another account.",
+            "Forbidden"),
+    429 => ("Too many attempts",
+            "Try again in a few minutes. This limit exists so that nobody can guess their way into an account, or use us to hammer somebody else's server.",
+            "Slow down"),
+    401 => ("You need to be signed in",
+            "Sign in and we will bring you back here.",
+            "Sign in required"),
+    _ => ("Something went wrong",
+          "The failure was on this side, not yours. Nothing about your monitoring has changed, and the scheduler is still running.",
+          "Error"),
+  };
+
+  ViewData["Title"] = known.Item3;
+  ViewData["Shell"] = "form";
+}
+
+<section class="panel stack t-down">
+  <p class="label">@Model</p>
+  <h1>@known.Item1</h1>
+  <p class="prose">@known.Item2</p>
+
+  @* The reassurance matters more here than anywhere else: a monitoring product showing an error
+     page invites exactly one question, and it should be answered before it is asked. *@
+  @if (Model >= 500)
+  {
+    <p class="prose">This page failing does not stop any check from running.</p>
+  }
+
+  <p class="actions">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+      <a class="btn btn--primary" asp-controller="Dashboard" asp-action="Index">Go to your dashboard</a>
+      <a class="btn" asp-controller="Home" asp-action="Index">Go to the start</a>
+    }
+    else
+    {
+      <a class="btn btn--primary" asp-controller="Home" asp-action="Index">Go to the start</a>
+      <a class="btn" asp-controller="Dashboard" asp-action="Demo">See the live demo</a>
+    }
+  </p>
+</section>

@@ -1,68 +1,66 @@
-@model CheckFormViewModel
+﻿@model CheckFormViewModel
 
 <div asp-validation-summary="ModelOnly" class="summary-error" role="alert"></div>
 
-<div class="field">
-  <label asp-for="Kind"></label>
-  <select asp-for="Kind">
-    <option value="Http">A web address, over HTTP</option>
-    <option value="Tcp">A port, over TCP</option>
-  </select>
-</div>
-
 <fieldset>
-  <legend>If you chose a web address</legend>
+  <legend>What to watch</legend>
+  <div class="field">
+    <label asp-for="Kind"></label>
+    <select asp-for="Kind" asp-items="Html.GetEnumSelectList<CheckKind>()"></select>
+    <span asp-validation-for="Kind" class="field-error"></span>
+  </div>
   <div class="field">
     <label asp-for="Url"></label>
-    <input asp-for="Url" class="mono" placeholder="myshop.com/checkout" autocomplete="off" inputmode="url" />
+    <input asp-for="Url" class="mono" autocomplete="off" inputmode="url" placeholder="https://shop.example.com/" />
     <span asp-validation-for="Url" class="field-error"></span>
-    <span class="field-hint">The scheme is optional; without one Pulse uses https.</span>
+    <span class="field-hint">The address your customers visit. Paste the whole thing.</span>
   </div>
-</fieldset>
-
-<fieldset>
-  <legend>If you chose a port</legend>
   <div class="field">
     <label asp-for="Host"></label>
-    <input asp-for="Host" class="mono" placeholder="db.example.com" autocomplete="off" />
+    <input asp-for="Host" class="mono" autocomplete="off" placeholder="mail.example.com" />
     <span asp-validation-for="Host" class="field-error"></span>
+    <span class="field-hint">For a port check: the machine to connect to, without a scheme.</span>
   </div>
   <div class="field">
     <label asp-for="Port"></label>
-    <input asp-for="Port" class="mono" inputmode="numeric" />
+    <input asp-for="Port" class="mono" inputmode="numeric" placeholder="443" />
     <span asp-validation-for="Port" class="field-error"></span>
   </div>
 </fieldset>
 
 <fieldset>
-  <legend>Timing</legend>
+  <legend>When to call it broken</legend>
   <div class="field">
     <label asp-for="IntervalSeconds"></label>
     <input asp-for="IntervalSeconds" class="mono" inputmode="numeric" />
     <span asp-validation-for="IntervalSeconds" class="field-error"></span>
-    <span class="field-hint">How often Pulse probes the target.</span>
+    <span class="field-hint">
+      How often we look. Between @Model.IntervalFloorSeconds and @CheckRules.MaxIntervalSeconds seconds
+      on the @Model.PlanName plan. Checking more often finds problems sooner and costs more.
+    </span>
   </div>
   <div class="field">
     <label asp-for="TimeoutMs"></label>
     <input asp-for="TimeoutMs" class="mono" inputmode="numeric" />
     <span asp-validation-for="TimeoutMs" class="field-error"></span>
-  </div>
-  <div class="field">
-    <label asp-for="RetryDelaySeconds"></label>
-    <input asp-for="RetryDelaySeconds" class="mono" inputmode="numeric" />
-    <span asp-validation-for="RetryDelaySeconds" class="field-error"></span>
+    @* Stated before submission rather than discovered by being refused. *@
+    <span class="field-hint">
+      How long we wait before calling it a failure. Between @CheckRules.MinTimeoutMs and
+      @CheckRules.MaxTimeoutMs milliseconds, and never longer than the interval. Most pages answer
+      in under a second.
+    </span>
   </div>
   <div class="field">
     <label asp-for="FailureThreshold"></label>
     <input asp-for="FailureThreshold" class="mono" inputmode="numeric" />
     <span asp-validation-for="FailureThreshold" class="field-error"></span>
-    <span class="field-hint">How many failures in a row before an outage is opened.</span>
+    <span class="field-hint">How many failures in a row before an outage is opened. One failure is usually a blip.</span>
   </div>
   <div class="field">
     <label asp-for="DegradedMs"></label>
     <input asp-for="DegradedMs" class="mono" inputmode="numeric" />
     <span asp-validation-for="DegradedMs" class="field-error"></span>
-    <span class="field-hint">Leave empty to report only up or down, never slow.</span>
+    <span class="field-hint">Above this the page counts as slow but still working. Leave empty to report only up or down.</span>
   </div>
 </fieldset>
 
@@ -70,17 +68,25 @@
   <legend>Response body</legend>
   <div class="field">
     <label asp-for="ExpectContent"></label>
-    <input asp-for="ExpectContent" class="mono" autocomplete="off" />
+    <input asp-for="ExpectContent" class="mono" autocomplete="off" placeholder="Add to basket" />
     <span asp-validation-for="ExpectContent" class="field-error"></span>
+    @* A page can answer "OK" and still be broken; this is what catches that. Both limits are stated
+       because either one silently turns a working page into a false outage. *@
+    <span class="field-hint">
+      A word that only appears when the page works. Matched exactly, including capitals, and read
+      from the raw response &mdash; text drawn by JavaScript will not be seen.
+    </span>
   </div>
   <div class="field">
     <label asp-for="ForbidContent"></label>
-    <input asp-for="ForbidContent" class="mono" autocomplete="off" />
+    <input asp-for="ForbidContent" class="mono" autocomplete="off" placeholder="Sorry, something went wrong" />
     <span asp-validation-for="ForbidContent" class="field-error"></span>
+    <span class="field-hint">A word that only appears when it is broken.</span>
   </div>
 </fieldset>
 
 <div class="field field--inline">
   <input asp-for="IsPublic" />
   <label asp-for="IsPublic"></label>
+  <span class="field-hint">Anyone with the link can see this target and its uptime. Nothing else.</span>
 </div>

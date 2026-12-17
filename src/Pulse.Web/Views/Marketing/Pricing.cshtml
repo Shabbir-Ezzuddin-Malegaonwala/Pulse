@@ -1,0 +1,100 @@
+@model IReadOnlyList<PlanDetail>
+@{
+  ViewData["Title"] = "Pricing";
+  ViewData["Shell"] = "landing";
+}
+
+<section class="band band--page" aria-labelledby="pricing-heading">
+  <div class="column column--centred stagger">
+    <p class="eyebrow">Pricing</p>
+    <h1 id="pricing-heading" class="display">Three plans. One of them is free and stays free.</h1>
+    <p class="lede">
+      Two levers decide the price: how many addresses you watch, and how often. Checking a page every
+      thirty seconds costs ten times what checking it every five minutes does, so that is what we
+      charge for rather than inventing a feature to withhold.
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="plans-heading">
+  <div class="column">
+    <h2 id="plans-heading" class="section-title">What each plan allows</h2>
+
+    <div class="grid grid--3">
+      @foreach (var plan in Model)
+      {
+        <article class="pane stack plan-card">
+          <p class="eyebrow">@plan.Name</p>
+          <p class="display">@plan.Price</p>
+          <p class="prose">@plan.Audience</p>
+
+          <dl class="readouts">
+            <div><dt>Checks</dt><dd class="mono">@plan.CheckLimit</dd></div>
+            <div><dt>Fastest interval</dt><dd class="mono">@plan.MinimumIntervalLabel</dd></div>
+            <div><dt>History kept</dt><dd class="mono">@plan.HistoryRetained</dd></div>
+            <div><dt>Status pages</dt><dd class="mono">@plan.StatusPages</dd></div>
+            <div><dt>People on the account</dt><dd class="mono">@plan.TeamMembers</dd></div>
+          </dl>
+
+          @if (plan.Available)
+          {
+            <p class="actions">
+              <a class="btn btn--primary" asp-area="Identity" asp-page="/Account/Register">Start free</a>
+            </p>
+          }
+          else
+          {
+            @* Saying "coming soon" on a button that takes payment would be the one lie this page
+               cannot afford. There is no billing yet, so there is no button. *@
+            <p class="notice">
+              Not yet purchasable. Billing is not built, so nothing here can take your money. Write to
+              us and we will raise your limits by hand in the meantime.
+            </p>
+          }
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="band band--rule" aria-labelledby="honest-heading">
+  <div class="column">
+    <p class="eyebrow">Before you choose</p>
+    <h2 id="honest-heading" class="section-title">Three things worth knowing first</h2>
+
+    <ul class="steps">
+      <li>
+        <h3>The interval limit is enforced, not suggested</h3>
+        <p>
+          On the free plan the form will not accept a value under five minutes, and it says so before
+          you submit rather than after. That is deliberate: a limit you only discover by being refused
+          is a limit you were never told.
+        </p>
+      </li>
+      <li>
+        <h3>History retention is what makes the free plan free</h3>
+        <p>
+          Seven days of observations is a real cost we can absorb. Ninety days at a thirty-second
+          interval is roughly two hundred times as much data, and that is what the paid plans pay for.
+        </p>
+      </li>
+      <li>
+        <h3>Paid plans cannot be bought yet</h3>
+        <p>
+          There is no payment provider connected. We would rather say that here than put a card form
+          in front of you and take a payment for a plan whose extra features are still being built.
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band--cta" aria-labelledby="pricing-cta">
+  <div class="column column--centred">
+    <h2 id="pricing-cta" class="section-title">Start on free. Move when it hurts.</h2>
+    <p class="row row--centred">
+      <a class="btn btn--primary btn--lg" asp-area="Identity" asp-page="/Account/Register">Start free</a>
+      <a class="btn btn--ghost btn--lg" asp-controller="Dashboard" asp-action="Demo">View the live demo</a>
+    </p>
+  </div>
+</section>

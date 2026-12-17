@@ -10,7 +10,11 @@ public sealed class IncidentConfiguration : IEntityTypeConfiguration<Incident>
     {
         builder.ToTable("Incident");
 
+        builder.Property(i => i.AcknowledgedBy).HasMaxLength(256);
+        builder.Property(i => i.AcknowledgedNote).HasMaxLength(512);
+
         builder.HasIndex(i => i.TenantId);
+        builder.HasIndex(i => new { i.TenantId, i.StartedAt }).IsDescending(false, true);
         builder.HasIndex(i => new { i.CheckId, i.ResolvedAt });
         builder.HasIndex(i => i.CheckId).IsUnique().HasFilter("\"ResolvedAt\" IS NULL");
 

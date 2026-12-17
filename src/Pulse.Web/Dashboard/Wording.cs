@@ -32,4 +32,9 @@ public static class Wording
         CheckStatus.Maintenance => "In maintenance",
         _ => "Not yet checked",
     };
+
+    // Said in one line at the top of an incident. The tense matters more than the words: a person
+    // arriving from an alert needs to know within a second whether this is still happening.
+    public static string IncidentHeadline(bool open, ErrorKind? errorKind) =>
+        (open ? "Ongoing: " : "Ended: ") + Outcome(CheckStatus.Down, null, null, errorKind);
 }

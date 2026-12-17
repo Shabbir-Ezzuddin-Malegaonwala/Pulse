@@ -1564,6 +1564,168 @@ time {
   border-top: 1px solid var(--line);
 }
 
+/* Four columns, as the reference has: the mark, two navigation groups and a contact block. A single
+   row of links reads as an afterthought on a page a buyer is deciding from. */
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.foot-col {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+}
+
+.foot-col a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.foot-col a:hover {
+  color: var(--text);
+}
+
+.foot-col p {
+  margin: 0;
+}
+
+.foot-legal {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 60rem) {
+  .foot-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 34rem) {
+  .foot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Alternating rows: a claim and its tick-list on one side, the product itself on the other. The
+   reference draws illustrations here because its own interface is too dense to show; ours is not, so
+   these panels are the real thing rendered small rather than a picture of it. */
+.altrows {
+  display: grid;
+  gap: 4.5rem;
+  margin-top: 3rem;
+}
+
+.altrow {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+}
+
+.altrow--flip .altrow-words {
+  order: 2;
+}
+
+.altrow-words h3 {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  margin-bottom: 0.75rem;
+}
+
+.altrow-panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.02));
+  padding: 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.altrow-panel .panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.altrow-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 0;
+}
+
+.altrow-line + .altrow-line {
+  border-top: 1px solid var(--line);
+}
+
+.altrow-figure {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.1;
+}
+
+@media (max-width: 52rem) {
+  .altrow {
+    grid-template-columns: 1fr;
+  }
+
+  .altrow--flip .altrow-words {
+    order: 0;
+  }
+}
+
+/* A three-column comparison is the widest thing on the page. It scrolls inside its own box rather
+   than making the whole page scroll sideways, which is what turns one wide table into a broken
+   layout on a phone. */
+.tablewrap {
+  overflow-x: auto;
+}
+
+.tablewrap table {
+  min-width: 44rem;
+}
+
+.tablewrap th[scope="row"] {
+  width: 24%;
+  text-align: left;
+}
+
+/* Plan cards sit side by side, so their calls to action must line up. Without this the free plan's
+   button rides up level with the paid plans' body text and the eye reads them as different kinds of
+   thing. */
+.plan-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-card > :last-child {
+  margin-top: auto;
+}
+
+.plan-card .display {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+}
+
+/* A content page's opening band. The hero is a full viewport tall because it holds a live panel; a
+   page that only introduces itself would leave most of a screen empty before the reader found the
+   first sentence. */
+.band--page {
+  position: relative;
+  padding-top: 4.5rem;
+  padding-bottom: 3rem;
+  overflow: hidden;
+}
+
+.band--page .display {
+  font-size: clamp(2rem, 4.4vw, 3.1rem);
+}
+
 .band--hero {
   position: relative;
   display: flex;
@@ -1592,18 +1754,19 @@ time {
 
 .livepanel--hero {
   position: relative;
-  padding-bottom: 2rem;
+  padding-bottom: 3.25rem;
 }
 
-/* The page background comes back up over the panel so it does not end on a hard edge. */
+/* The page background comes back up over the panel so it does not end on a hard edge. It is kept
+   to the panel's own bottom padding: any taller and it dims the last row into looking disabled. */
 .livepanel--hero::after {
   content: "";
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  height: 8rem;
-  background: linear-gradient(to top, var(--bg) 0%, rgba(17, 17, 19, 0) 100%);
+  height: 3.25rem;
+  background: linear-gradient(to top, var(--bg) 55%, rgba(17, 17, 19, 0) 100%);
   pointer-events: none;
 }
 

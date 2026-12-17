@@ -156,6 +156,46 @@ namespace Pulse.Web.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Pulse.Web.Administration.AdminAction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdministratorEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TenantName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("At")
+                        .IsDescending();
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("AdminAction", (string)null);
+                });
+
             modelBuilder.Entity("Pulse.Web.Domain.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -269,9 +309,6 @@ namespace Pulse.Web.Migrations
                     b.Property<int?>("Port")
                         .HasColumnType("integer");
 
-                    b.Property<int>("RetryDelaySeconds")
-                        .HasColumnType("integer");
-
                     b.Property<int?>("Scheme")
                         .HasColumnType("integer");
 
@@ -294,13 +331,11 @@ namespace Pulse.Web.Migrations
                         {
                             t.HasCheckConstraint("ck_check_interval_range", "\"IntervalSeconds\" BETWEEN 30 AND 3600");
 
-                            t.HasCheckConstraint("ck_check_kind_shape", "(\"Kind\" = 0 AND \"Scheme\" IS NOT NULL)\r\nOR (\"Kind\" = 1 AND \"Port\" IS NOT NULL AND \"Scheme\" IS NULL AND \"Path\" IS NULL)");
+                            t.HasCheckConstraint("ck_check_kind_shape", "(\"Kind\" = 0 AND \"Scheme\" IS NOT NULL)\nOR (\"Kind\" = 1 AND \"Port\" IS NOT NULL AND \"Scheme\" IS NULL AND \"Path\" IS NULL)");
 
-                            t.HasCheckConstraint("ck_check_retry_le_interval", "\"RetryDelaySeconds\" <= \"IntervalSeconds\"");
+                            t.HasCheckConstraint("ck_check_threshold_range", "\"FailureThreshold\" BETWEEN 1 AND 100");
 
-                            t.HasCheckConstraint("ck_check_threshold_min", "\"FailureThreshold\" >= 1");
-
-                            t.HasCheckConstraint("ck_check_timeout_lt_retry", "\"TimeoutMs\" < \"RetryDelaySeconds\" * 1000");
+                            t.HasCheckConstraint("ck_check_timeout_bounds", "\"TimeoutMs\" BETWEEN 1000 AND 60000 AND \"TimeoutMs\" <= \"IntervalSeconds\" * 1000");
                         });
                 });
 
@@ -320,6 +355,9 @@ namespace Pulse.Web.Migrations
                         .HasColumnType("character varying(512)");
 
                     b.Property<int?>("ErrorKind")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IntervalSeconds")
                         .HasColumnType("integer");
 
                     b.Property<string>("ObservedFrom")
@@ -351,7 +389,10 @@ namespace Pulse.Web.Migrations
                     b.HasIndex("CheckId", "ScheduledFor")
                         .IsDescending(false, true);
 
-                    b.ToTable("CheckResult", (string)null);
+                    b.ToTable("CheckResult", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_result_interval_positive", "\"IntervalSeconds\" > 0");
+                        });
                 });
 
             modelBuilder.Entity("Pulse.Web.Domain.CheckSchedule", b =>
@@ -390,6 +431,17 @@ namespace Pulse.Web.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("AcknowledgedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AcknowledgedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("AcknowledgedNote")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
                     b.Property<Guid>("CheckId")
                         .HasColumnType("uuid");
 
@@ -423,6 +475,9 @@ namespace Pulse.Web.Migrations
                     b.HasIndex("TenantId");
 
                     b.HasIndex("CheckId", "ResolvedAt");
+
+                    b.HasIndex("TenantId", "StartedAt")
+                        .IsDescending(false, true);
 
                     b.ToTable("Incident", (string)null);
                 });
@@ -546,7 +601,7 @@ namespace Pulse.Web.Migrations
                     b.HasOne("Pulse.Web.Domain.Check", null)
                         .WithMany()
                         .HasForeignKey("CheckId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
