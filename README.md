@@ -156,3 +156,7 @@ The notable ones prove the things that are expensive to get wrong:
 - **Alerting** (`AlertMailTests`) - an outage opening sends exactly one message, further
   failures while it is open send none, recovery states the total outage duration, and a mail
   server that refuses the message is logged rather than thrown back into the scheduler loop.
+
+## Copyright
+
+Copyright (c) 2026 Shabbir Ezzuddin Malegaonwala. All rights reserved. See [LICENSE](LICENSE).
